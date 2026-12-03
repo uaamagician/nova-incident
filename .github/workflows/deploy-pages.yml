@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_TARGET: github-pages
+      NEXT_PUBLIC_FIREBASE_API_KEY: AIzaSyBv-1kXX2rWYwhjweCbVGNOEJS5mb4FZyM
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: myfirstproject-aba58.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: myfirstproject-aba58
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: myfirstproject-aba58.firebasestorage.app
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "609623129412"
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:609623129412:web:5f16f6c2efb3f02588ab11"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm ci
+      - name: Build (static export)
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
