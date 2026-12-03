@@ -7,10 +7,23 @@ import { attemptLogin } from "@/lib/sandboxDb";
 type Mode = "idle" | "await-username" | "await-password";
 
 const TARGET = "range.practice";
+const COMMANDS = ["help", "ls", "status", "connect", "login"];
+const TARGETS = [TARGET];
+
+// Longest string that every candidate starts with, so partial matches
+// (e.g. two commands sharing a prefix) still complete as far as they can.
+function commonPrefix(words: string[]): string {
+  if (words.length === 0) return "";
+  return words.reduce((a, b) => {
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    return a.slice(0, i);
+  });
+}
 
 export default function TerminalApp() {
   const [lines, setLines] = useState<string[]>([
-    "Nova Terminal v0.1",
+    "VINS Terminal v0.1",
     "輸入 help 查看可用指令",
   ]);
   const [input, setInput] = useState("");
@@ -108,6 +121,25 @@ export default function TerminalApp() {
     setInput("");
   }
 
+  function handleTabComplete(e: React.KeyboardEvent<HTMLInputElement>) {
+    e.preventDefault();
+    if (mode !== "idle") return;
+
+    const [verb, ...rest] = input.split(" ");
+    if (rest.length === 0) {
+      const matches = COMMANDS.filter((c) => c.startsWith(verb));
+      if (matches.length === 1) setInput(`${matches[0]} `);
+      else if (matches.length > 1) setInput(commonPrefix(matches));
+      return;
+    }
+    if (verb === "connect") {
+      const partial = rest.join(" ");
+      const matches = TARGETS.filter((t) => t.startsWith(partial));
+      if (matches.length === 1) setInput(`connect ${matches[0]}`);
+      else if (matches.length > 1) setInput(`connect ${commonPrefix(matches)}`);
+    }
+  }
+
   return (
     <div className="flex flex-col h-full font-mono text-xs">
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-0.5">
@@ -122,7 +154,10 @@ export default function TerminalApp() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && run(input)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") run(input);
+            else if (e.key === "Tab") handleTabComplete(e);
+          }}
           type={mode === "await-password" ? "password" : "text"}
           className="flex-1 bg-transparent outline-none"
           autoFocus

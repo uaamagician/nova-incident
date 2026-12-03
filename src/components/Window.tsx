@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { WindowState, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
+import AppIcon from "./AppIcon";
 
 export default function Window({
   win,
@@ -60,7 +61,7 @@ export default function Window({
         className="flex items-center justify-between px-3 py-2 bg-[#1f2330] cursor-move select-none border-b border-[#3a3f4b]"
       >
         <span className="text-xs font-mono text-[#c3c7d1] flex items-center gap-2">
-          <span>{meta.icon}</span>
+          <AppIcon id={win.appId} className="w-3.5 h-3.5 text-[#9fe8c7]" />
           <span>{meta.label}</span>
         </span>
         <div className="flex items-center gap-1.5">

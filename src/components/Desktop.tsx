@@ -48,10 +48,10 @@ export default function Desktop() {
   }
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,_#1a2238,_#0c0d12_70%)] select-none">
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+    <div className="relative w-full h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,_#1a2238,_#0c0d12_70%)]">
+      <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center">
         <span className="text-[18vw] font-mono font-bold text-white/[0.025] tracking-tight">
-          NOVA_OS
+          VINS_OS
         </span>
       </div>
 

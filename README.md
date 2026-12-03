@@ -1,6 +1,6 @@
-https://uaamagician.github.io/nova-incident/
+https://uaamagician.github.io/vins-os/
 
-# NOVA 事件
+# VINS_OS
 
 模擬桌面的互動敘事遊戲(課程作業)。玩家登入後操作一個模擬的電腦桌面——郵件、瀏覽器、備忘錄、終端機、AI 助手、資料夾、垃圾桶、錢包——透過這些應用程式的互動推進劇情。
 
@@ -33,12 +33,15 @@ npm run dev
 1. 專案需升級到 Firebase Blaze 方案(Cloud Functions 必要條件,需自行在 Firebase Console 操作)。
 2. 設定密鑰:在 `functions/` 目錄下執行 `firebase functions:secrets:set GEMINI_API_KEY`。
 3. 部署:`firebase deploy --only functions`。
-4. 部署前,前端會呼叫失敗並自動 fallback 成內建罐頭回覆,遊戲仍可正常遊玩。
+4. 部署前(或帳單被停用時),前端會呼叫失敗並自動 fallback 成內建罐頭回覆,遊戲仍可正常遊玩。
+5. 如果 AI 助手曾經正常、後來突然都回罐頭台詞,先檢查 Firebase Console → 用量與帳單,
+   Blaze 方案的帳單有可能被停用(可能原因:信用卡過期、達到預算警示自動停用等),
+   重新啟用帳單後 Cloud Function 會自動恢復,不需要重新部署。
 
 ## 待辦
 
 - [x] Firebase 後台啟用「匿名登入」(Authentication → Sign-in method → Anonymous)
 - [x] Firebase 專案升級 Blaze 方案 + 部署 `assistantChat` Cloud Function
 - [x] 第一章劇情(郵件、瀏覽器教學文、終端機練習靶場)
-- [ ] 美術資產(圖示、插圖)
+- [x] 桌面圖示美術(自繪 SVG 線條圖示,取代暫時用的 emoji)
 - [ ] 第二章以後的劇情與終端機謎題(賺錢、調查、人際等故事線)

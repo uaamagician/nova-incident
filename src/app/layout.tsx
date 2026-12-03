@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nova 事件",
+  title: "VINS_OS",
   description: "一個模擬桌面的互動敘事遊戲",
 };
 

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const repoName = "nova-incident";
+const repoName = "vins-os";
 const isGhPages = process.env.DEPLOY_TARGET === "github-pages";
 
 const nextConfig: NextConfig = {

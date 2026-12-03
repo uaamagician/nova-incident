@@ -16,9 +16,9 @@ export default function Home() {
       <SiteNav />
       <main className="flex-1 max-w-3xl w-full mx-auto px-6 py-20 flex flex-col gap-10">
         <div className="flex flex-col gap-4">
-          <BootLine text="nova-os login: ready. loading session..." />
+          <BootLine text="vins-os login: ready. loading session..." />
           <h1 className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight border-l-2 border-[#3ddc97]/50 pl-4">
-            NOVA 事件
+            VINS_OS
           </h1>
           <p className="text-[#9aa0b0] max-w-xl leading-relaxed pl-4">
             一個數位科技設計系學生,某天在瀏覽器上看到一篇教學部落格開始的故事。

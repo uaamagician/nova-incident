@@ -1,14 +1,16 @@
 import SiteNav from "@/components/SiteNav";
+import AppIcon from "@/components/AppIcon";
+import { AppId } from "@/lib/types";
 
-const APPS = [
-  { icon: "✉️", name: "郵件", desc: "任務、威脅信、同學和教授的信都從這裡來。" },
-  { icon: "🌐", name: "Wave 瀏覽器", desc: "看教學文章、假新聞、論壇,找線索。" },
-  { icon: "📝", name: "備忘錄", desc: "自己記筆記,之後會用到。" },
-  { icon: "⌨️", name: "終端機", desc: "實際操作的地方,輸入指令跟目標互動。" },
-  { icon: "🤖", name: "AI 助手", desc: "可以問問題,風險高的時候它會提醒你。" },
-  { icon: "📁", name: "資料夾", desc: "存檔案,也可以把東西丟進垃圾桶。" },
-  { icon: "🗑️", name: "垃圾桶", desc: "被刪掉的東西,可能藏著線索。" },
-  { icon: "💰", name: "錢包", desc: "顯示你目前累積了多少錢。" },
+const APPS: { id: AppId; name: string; desc: string }[] = [
+  { id: "mail", name: "郵件", desc: "任務、威脅信、同學和教授的信都從這裡來。" },
+  { id: "browser", name: "Wave 瀏覽器", desc: "看教學文章、假新聞、論壇,找線索。" },
+  { id: "notes", name: "備忘錄", desc: "自己記筆記,之後會用到。" },
+  { id: "terminal", name: "終端機", desc: "實際操作的地方,輸入指令跟目標互動;輸入到一半按 Tab 可以自動補完。" },
+  { id: "assistant", name: "AI 助手", desc: "可以問問題,風險高的時候它會提醒你。" },
+  { id: "folder", name: "資料夾", desc: "存檔案,也可以把東西丟進垃圾桶。" },
+  { id: "trash", name: "垃圾桶", desc: "被刪掉的東西,可能藏著線索。" },
+  { id: "wallet", name: "錢包", desc: "顯示你目前累積了多少錢。" },
 ];
 
 export default function HowToPlayPage() {
@@ -29,8 +31,10 @@ export default function HowToPlayPage() {
           <div className="font-mono text-xs text-[#5a5f6e] mb-2">desktop · 8 apps</div>
           <div className="flex flex-col divide-y divide-[#1a1d26] border-t border-b border-[#1a1d26]">
             {APPS.map((a) => (
-              <div key={a.name} className="flex items-center gap-4 py-3">
-                <span className="text-xl w-8 text-center shrink-0">{a.icon}</span>
+              <div key={a.id} className="flex items-center gap-4 py-3">
+                <span className="w-8 h-8 shrink-0 rounded border border-[#2a2e38] flex items-center justify-center text-[#9fe8c7]">
+                  <AppIcon id={a.id} className="w-4 h-4" />
+                </span>
                 <span className="font-mono text-sm w-28 shrink-0 text-[#d8dbe6]">{a.name}</span>
                 <span className="text-sm text-[#7a8094]">{a.desc}</span>
               </div>
