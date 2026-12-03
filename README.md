@@ -15,6 +15,7 @@ npm run dev
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - Firebase Authentication(匿名登入)+ Firestore(存檔)
+- Firebase Cloud Functions(`functions/`)+ Gemini API,供 AI 助手使用(API 金鑰只存在 Cloud Function 的 Secret 裡,前端從不接觸)
 - Zustand(前端狀態管理)+ Framer Motion(動畫)
 
 ## 專案結構
@@ -22,9 +23,18 @@ npm run dev
 - `src/app/` 外層網站(首頁、故事、玩法說明、關於)與 `/play` 遊戲入口
 - `src/components/` 桌面、視窗系統、工作列、各應用程式元件
 - `src/lib/` Firebase 設定、遊戲狀態型別、zustand store、存讀檔邏輯
+- `functions/` AI 助手用的 Cloud Function(`assistantChat`),呼叫 Gemini API
+
+## AI 助手(Gemini)部署
+
+1. 專案需升級到 Firebase Blaze 方案(Cloud Functions 必要條件,需自行在 Firebase Console 操作)。
+2. 設定密鑰:在 `functions/` 目錄下執行 `firebase functions:secrets:set GEMINI_API_KEY`。
+3. 部署:`firebase deploy --only functions`。
+4. 部署前,前端會呼叫失敗並自動 fallback 成內建罐頭回覆,遊戲仍可正常遊玩。
 
 ## 待辦
 
 - [x] Firebase 後台啟用「匿名登入」(Authentication → Sign-in method → Anonymous)
+- [ ] Firebase 專案升級 Blaze 方案 + 部署 `assistantChat` Cloud Function
 - [ ] 美術資產(圖示、插圖)
 - [ ] 各章節劇情內容與終端機謎題設計
