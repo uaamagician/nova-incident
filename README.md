@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NOVA 事件
 
-## Getting Started
+模擬桌面的互動敘事遊戲(課程作業)。玩家登入後操作一個模擬的電腦桌面——郵件、瀏覽器、備忘錄、終端機、AI 助手、資料夾、垃圾桶、錢包——透過這些應用程式的互動推進劇情。
 
-First, run the development server:
+## 開發
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+需要在專案根目錄建立 `.env.local`(參考 `.env.example`),填入 Firebase 專案的 Web SDK 設定。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 技術棧
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js (App Router) + TypeScript + Tailwind CSS
+- Firebase Authentication(匿名登入)+ Firestore(存檔)
+- Zustand(前端狀態管理)+ Framer Motion(動畫)
 
-## Learn More
+## 專案結構
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app/` 外層網站(首頁、故事、玩法說明、關於)與 `/play` 遊戲入口
+- `src/components/` 桌面、視窗系統、工作列、各應用程式元件
+- `src/lib/` Firebase 設定、遊戲狀態型別、zustand store、存讀檔邏輯
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 待辦
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [ ] Firebase 後台啟用「匿名登入」(Authentication → Sign-in method → Anonymous)
+- [ ] 美術資產(圖示、插圖)
+- [ ] 各章節劇情內容與終端機謎題設計

@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { useDesktopStore } from "@/lib/store";
+
+interface Mail {
+  id: string;
+  from: string;
+  subject: string;
+  body: string;
+}
+
+const MAILS: Mail[] = [
+  {
+    id: "m1",
+    from: "系統通知",
+    subject: "歡迎使用 Nova OS",
+    body: "這是你的新電腦。桌面上的應用程式隨著故事進度會慢慢增加,現在先熟悉一下環境吧。",
+  },
+  {
+    id: "m2",
+    from: "匿名部落格",
+    subject: "你是不是對網站安全很好奇?",
+    body: "我在 Wave 瀏覽器上寫了一系列教學,從基本概念開始講。有興趣的話,打開瀏覽器找找看。",
+  },
+];
+
+export default function MailApp() {
+  const readMail = useDesktopStore((s) => s.game.readMail);
+  const patchGame = useDesktopStore((s) => s.patchGame);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  function openMail(id: string) {
+    setOpenId(id);
+    if (!readMail.includes(id)) {
+      patchGame({ readMail: [...readMail, id] });
+    }
+  }
+
+  const current = MAILS.find((m) => m.id === openId);
+
+  return (
+    <div className="flex h-full text-sm">
+      <div className="w-40 border-r border-[#2a2e38] overflow-y-auto">
+        {MAILS.map((m) => (
+          <button
+            key={m.id}
+            onClick={() => openMail(m.id)}
+            className={`block w-full text-left px-3 py-2 border-b border-[#2a2e38] ${
+              openId === m.id ? "bg-[#2d323f]" : ""
+            }`}
+          >
+            <div className="truncate">{m.subject}</div>
+            {!readMail.includes(m.id) && (
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-sky-400 mt-1" />
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="flex-1 p-4">
+        {current ? (
+          <>
+            <div className="text-xs text-[#9aa0b0] mb-1">來自:{current.from}</div>
+            <div className="font-medium mb-3">{current.subject}</div>
+            <p className="leading-relaxed whitespace-pre-wrap">{current.body}</p>
+          </>
+        ) : (
+          <div className="text-[#9aa0b0]">選一封信來看</div>
+        )}
+      </div>
+    </div>
+  );
+}
