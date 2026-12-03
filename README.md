@@ -25,6 +25,6 @@ npm run dev
 
 ## 待辦
 
-- [ ] Firebase 後台啟用「匿名登入」(Authentication → Sign-in method → Anonymous)
+- [x] Firebase 後台啟用「匿名登入」(Authentication → Sign-in method → Anonymous)
 - [ ] 美術資產(圖示、插圖)
 - [ ] 各章節劇情內容與終端機謎題設計
