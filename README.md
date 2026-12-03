@@ -17,6 +17,7 @@ npm run dev
 - Firebase Authentication(匿名登入)+ Firestore(存檔)
 - Firebase Cloud Functions(`functions/`)+ Gemini API,供 AI 助手使用(API 金鑰只存在 Cloud Function 的 Secret 裡,前端從不接觸)
 - Zustand(前端狀態管理)+ Framer Motion(動畫)
+- sql.js(瀏覽器端 SQLite),終端機裡的練習靶場用,所有「攻擊」都只作用在這個記憶體內的假資料庫
 
 ## 專案結構
 
@@ -35,6 +36,7 @@ npm run dev
 ## 待辦
 
 - [x] Firebase 後台啟用「匿名登入」(Authentication → Sign-in method → Anonymous)
-- [ ] Firebase 專案升級 Blaze 方案 + 部署 `assistantChat` Cloud Function
+- [x] Firebase 專案升級 Blaze 方案 + 部署 `assistantChat` Cloud Function
+- [x] 第一章劇情(郵件、瀏覽器教學文、終端機練習靶場)
 - [ ] 美術資產(圖示、插圖)
-- [ ] 各章節劇情內容與終端機謎題設計
+- [ ] 第二章以後的劇情與終端機謎題(賺錢、調查、人際等故事線)

@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: isGhPages ? true : undefined,
   },
+  // Client code that fetches files under public/ (e.g. the sql.js wasm
+  // binary) needs this to resolve correctly under GitHub Pages' basePath.
+  env: {
+    NEXT_PUBLIC_BASE_PATH: isGhPages ? `/${repoName}` : "",
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -13,30 +13,33 @@ const APPS = [
 
 export default function HowToPlayPage() {
   return (
-    <div className="flex-1 flex flex-col bg-[#0c0d12] text-[#d8dbe6]">
+    <div className="flex-1 flex flex-col bg-[#0b0d12] text-[#d8dbe6]">
       <SiteNav />
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-12 space-y-6">
-        <h1 className="text-2xl font-bold">玩法說明</h1>
-        <p className="text-sm text-[#9aa0b0]">
-          登入後你會看到一個模擬桌面,雙擊圖示開啟應用程式,視窗可以拖曳、縮小、關閉。
-          隨故事進度,桌面上會解鎖新的應用程式。
+      <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 flex flex-col gap-8">
+        <h1 className="font-mono text-2xl font-semibold border-l-2 border-[#3ddc97]/50 pl-4">
+          玩法說明
+        </h1>
+
+        <p className="pl-4 text-sm leading-7 text-[#9aa0b0] max-w-[62ch]">
+          登入後你會看到一個模擬桌面,雙擊圖示開啟應用程式,視窗跟圖示都可以拖曳,
+          也可以縮小、關閉。隨故事進度,桌面上會解鎖新的應用程式。
         </p>
-        <div className="grid grid-cols-2 gap-3">
-          {APPS.map((a) => (
-            <div
-              key={a.name}
-              className="flex items-start gap-3 p-3 rounded border border-[#2a2e38]"
-            >
-              <span className="text-2xl">{a.icon}</span>
-              <div>
-                <div className="text-sm font-medium">{a.name}</div>
-                <div className="text-xs text-[#9aa0b0]">{a.desc}</div>
+
+        <div className="pl-4">
+          <div className="font-mono text-xs text-[#5a5f6e] mb-2">desktop · 8 apps</div>
+          <div className="flex flex-col divide-y divide-[#1a1d26] border-t border-b border-[#1a1d26]">
+            {APPS.map((a) => (
+              <div key={a.name} className="flex items-center gap-4 py-3">
+                <span className="text-xl w-8 text-center shrink-0">{a.icon}</span>
+                <span className="font-mono text-sm w-28 shrink-0 text-[#d8dbe6]">{a.name}</span>
+                <span className="text-sm text-[#7a8094]">{a.desc}</span>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-        <p className="text-xs text-[#5a5f6e]">
-          左下角工作列的小圓點顏色代表目前的「風險值」:綠色安全、黃色要小心、紅色很危險。
+
+        <p className="pl-4 text-xs text-[#5a5f6e] font-mono">
+          工作列右側的小圓點是目前的風險值:綠色安全、黃色要小心、紅色很危險。
         </p>
       </main>
     </div>

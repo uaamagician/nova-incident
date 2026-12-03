@@ -2,6 +2,11 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { attemptLogin } from "@/lib/sandboxDb";
+
+type Mode = "idle" | "await-username" | "await-password";
+
+const TARGET = "range.practice";
 
 export default function TerminalApp() {
   const [lines, setLines] = useState<string[]>([
@@ -9,33 +14,97 @@ export default function TerminalApp() {
     "輸入 help 查看可用指令",
   ]);
   const [input, setInput] = useState("");
+  const [connected, setConnected] = useState(false);
+  const [mode, setMode] = useState<Mode>("idle");
+  const [pendingUser, setPendingUser] = useState("");
   const chapter = useDesktopStore((s) => s.game.chapter);
+  const risk = useDesktopStore((s) => s.game.risk);
+  const flags = useDesktopStore((s) => s.game.flags);
+  const patchGame = useDesktopStore((s) => s.patchGame);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [lines]);
 
-  function run(cmd: string) {
+  function print(...out: string[]) {
+    setLines((l) => [...l, ...out]);
+  }
+
+  async function submitPassword(password: string) {
+    print(`密碼: ${"•".repeat(Math.min(password.length, 24))}`);
+    const user = pendingUser;
+    setMode("idle");
+    setPendingUser("");
+    const result = await attemptLogin(user, password);
+
+    if (result.error) {
+      print(`[練習靶場] 查詢語法錯誤:${result.error}`);
+      return;
+    }
+    if (result.rows.length === 0) {
+      print("[練習靶場] 登入失敗:帳號或密碼不正確。");
+      return;
+    }
+    const row = result.rows[0];
+    print(`[練習靶場] 登入成功,歡迎 ${row.username}(權限:${row.role}）。`);
+    if (result.bypassed && !flags.rangePracticeBypassed) {
+      patchGame({
+        risk: Math.min(100, risk + 5),
+        flags: { ...flags, rangePracticeBypassed: true },
+      });
+      print(
+        "[AI 助手] 這次送出的帳密有點奇怪,靶場的驗證邏輯好像被繞過去了——這就是部落格文章一直在講的那種問題。"
+      );
+    }
+  }
+
+  async function run(cmd: string) {
+    const raw = cmd;
     const trimmed = cmd.trim();
+
+    if (mode === "await-username") {
+      print(`帳號: ${raw}`);
+      setPendingUser(raw);
+      setMode("await-password");
+      print("密碼:");
+      setInput("");
+      return;
+    }
+    if (mode === "await-password") {
+      setInput("");
+      await submitPassword(raw);
+      return;
+    }
+
     if (!trimmed) return;
-    const out: string[] = [`$ ${trimmed}`];
+    print(`$ ${trimmed}`);
     const [verb, ...rest] = trimmed.split(" ");
 
     if (verb === "help") {
-      out.push("可用指令:help, connect <目標>, ls, status");
+      print("可用指令:help, connect <目標>, login, ls, status");
     } else if (verb === "ls") {
-      out.push("練習靶場.target  筆記.txt");
+      print(connected ? `${TARGET}  筆記.txt` : "練習靶場.txt  筆記.txt");
     } else if (verb === "status") {
-      out.push(`目前章節:${chapter}`);
+      print(`目前章節:${chapter}　風險值:${risk}`);
     } else if (verb === "connect") {
       const target = rest.join(" ") || "(未指定)";
-      out.push(`正在連線到 ${target} ...`);
-      out.push("(這一關的具體謎題內容,等故事段落做好後再補上)");
+      if (target === TARGET) {
+        setConnected(true);
+        print(`正在連線到 ${target} ...`, "已連線。這是練習用的登入頁面,輸入 login 試試看。");
+      } else {
+        print(`正在連線到 ${target} ...`, "連線逾時:目標不存在,或你還沒解鎖這個地址。");
+      }
+    } else if (verb === "login") {
+      if (!connected) {
+        print("尚未連線到任何目標。先用 connect <目標> 連線。");
+      } else {
+        setMode("await-username");
+        print("帳號:");
+      }
     } else {
-      out.push(`找不到指令:${verb}`);
+      print(`找不到指令:${verb}`);
     }
-    setLines((l) => [...l, ...out]);
     setInput("");
   }
 
@@ -49,11 +118,12 @@ export default function TerminalApp() {
         ))}
       </div>
       <div className="flex items-center border-t border-[#2a2e38] px-3 py-2">
-        <span className="mr-1 text-emerald-400">$</span>
+        <span className="mr-1 text-emerald-400">{mode === "idle" ? "$" : ">"}</span>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && run(input)}
+          type={mode === "await-password" ? "password" : "text"}
           className="flex-1 bg-transparent outline-none"
           autoFocus
         />

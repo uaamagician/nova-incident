@@ -20,30 +20,54 @@ const ALL_ICON_ORDER: AppId[] = [
   "wallet",
 ];
 
+const ICON_GRID_X = 24;
+const ICON_GRID_Y = 24;
+const ICON_GRID_STEP_Y = 92;
+
+function defaultIconPos(index: number) {
+  return { x: ICON_GRID_X, y: ICON_GRID_Y + index * ICON_GRID_STEP_Y };
+}
+
 export default function Desktop() {
   useGameSave();
   const windows = useDesktopStore((s) => s.windows);
   const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const loaded = useDesktopStore((s) => s.loaded);
   const openApp = useDesktopStore((s) => s.openApp);
+  const iconPositions = useDesktopStore((s) => s.iconPositions);
+  const moveIcon = useDesktopStore((s) => s.moveIcon);
 
   const icons = ALL_ICON_ORDER.filter((id) => unlockedApps.includes(id));
 
   if (!loaded) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-[#0c0d12] text-[#9aa0b0] text-sm">
+      <div className="w-full h-screen flex items-center justify-center bg-[#0c0d12] text-[#9aa0b0] text-sm font-mono">
         載入中...
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-gradient-to-br from-[#1a2238] via-[#121622] to-[#0c0d12] select-none">
-      <div className="absolute top-4 left-4 flex flex-col gap-2">
-        {icons.map((id) => (
-          <DesktopIcon key={id} appId={id} onOpen={openApp} />
-        ))}
+    <div className="relative w-full h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,_#1a2238,_#0c0d12_70%)] select-none">
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <span className="text-[18vw] font-mono font-bold text-white/[0.025] tracking-tight">
+          NOVA_OS
+        </span>
       </div>
+
+      {icons.map((id, i) => {
+        const pos = iconPositions[id] ?? defaultIconPos(i);
+        return (
+          <DesktopIcon
+            key={id}
+            appId={id}
+            x={pos.x}
+            y={pos.y}
+            onOpen={openApp}
+            onMove={moveIcon}
+          />
+        );
+      })}
 
       <AnimatePresence>
         {windows.map((w) => (

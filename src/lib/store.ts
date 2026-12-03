@@ -8,11 +8,13 @@ interface DesktopStore {
   game: GameState;
   uid: string | null;
   loaded: boolean;
+  iconPositions: Partial<Record<AppId, { x: number; y: number }>>;
 
   setUid: (uid: string | null) => void;
   setGame: (g: GameState) => void;
   setLoaded: (v: boolean) => void;
   patchGame: (patch: Partial<GameState>) => void;
+  moveIcon: (id: AppId, x: number, y: number) => void;
 
   openApp: (appId: AppId) => void;
   closeWindow: (id: string) => void;
@@ -26,12 +28,15 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   game: DEFAULT_GAME_STATE,
   uid: null,
   loaded: false,
+  iconPositions: {},
 
   setUid: (uid) => set({ uid }),
   setGame: (g) => set({ game: g }),
   setLoaded: (v) => set({ loaded: v }),
   patchGame: (patch) =>
     set((s) => ({ game: { ...s.game, ...patch, updatedAt: Date.now() } })),
+  moveIcon: (id, x, y) =>
+    set((s) => ({ iconPositions: { ...s.iconPositions, [id]: { x, y } } })),
 
   openApp: (appId) => {
     const existing = get().windows.find((w) => w.appId === appId);

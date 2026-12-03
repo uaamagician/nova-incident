@@ -57,22 +57,22 @@ export default function Window({
     >
       <div
         onMouseDown={onDragStart}
-        className="flex items-center justify-between px-3 py-2 bg-[#262a35] cursor-move select-none border-b border-[#3a3f4b]"
+        className="flex items-center justify-between px-3 py-2 bg-[#1f2330] cursor-move select-none border-b border-[#3a3f4b]"
       >
-        <span className="text-sm text-[#d8dbe6] flex items-center gap-2">
+        <span className="text-xs font-mono text-[#c3c7d1] flex items-center gap-2">
           <span>{meta.icon}</span>
           <span>{meta.label}</span>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => minimizeWindow(win.id)}
-            className="w-5 h-5 rounded-full bg-[#44495a] text-xs text-[#d8dbe6] hover:bg-[#555b70]"
+            className="w-5 h-5 rounded-sm bg-[#2d323f] text-xs text-[#9aa0b0] hover:bg-[#3a3f4b] hover:text-[#d8dbe6]"
           >
             _
           </button>
           <button
             onClick={() => closeWindow(win.id)}
-            className="w-5 h-5 rounded-full bg-[#7a2b2b] text-xs text-[#f0d8d8] hover:bg-[#9c3a3a]"
+            className="w-5 h-5 rounded-sm bg-[#2d323f] text-xs text-[#9aa0b0] hover:bg-[#7a2b2b] hover:text-[#f0d8d8]"
           >
             ×
           </button>
