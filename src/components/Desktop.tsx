@@ -20,6 +20,10 @@ const ALL_ICON_ORDER: AppId[] = [
   "wallet",
 ];
 
+// These never needed a story trigger — always show them regardless of what
+// an older save's unlockedApps array happened to contain at the time.
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash"];
+
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
 const ICON_GRID_STEP_Y = 92;
@@ -37,7 +41,9 @@ export default function Desktop() {
   const iconPositions = useDesktopStore((s) => s.iconPositions);
   const moveIcon = useDesktopStore((s) => s.moveIcon);
 
-  const icons = ALL_ICON_ORDER.filter((id) => unlockedApps.includes(id));
+  const icons = ALL_ICON_ORDER.filter(
+    (id) => ALWAYS_UNLOCKED.includes(id) || unlockedApps.includes(id)
+  );
 
   if (!loaded) {
     return (

@@ -20,6 +20,13 @@ export interface WindowState {
   minimized: boolean;
 }
 
+export interface Transaction {
+  label: string;
+  detail: string;
+  amount: number;
+  at: number;
+}
+
 export interface GameState {
   chapter: number;
   risk: number;
@@ -29,6 +36,7 @@ export interface GameState {
   readMail: string[];
   notes: string;
   trashItems: string[];
+  transactions: Transaction[];
   updatedAt: number;
 }
 
@@ -36,11 +44,12 @@ export const DEFAULT_GAME_STATE: GameState = {
   chapter: 1,
   risk: 0,
   money: 0,
-  unlockedApps: ["mail", "browser", "terminal", "assistant"],
+  unlockedApps: ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash"],
   flags: {},
   readMail: [],
   notes: "",
   trashItems: [],
+  transactions: [],
   updatedAt: Date.now(),
 };
 
