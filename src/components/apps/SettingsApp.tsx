@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { DEFAULT_GAME_STATE } from "@/lib/types";
-import { THEMES, ThemeId, WALLPAPERS, WALLPAPER_SRC, WallpaperId, imageToDataUrl } from "@/lib/prefs";
+import { THEMES, ThemeId, WALLPAPERS, WallpaperId, imageToDataUrl } from "@/lib/prefs";
 import { endingReached } from "@/lib/story";
 import {
   SLOT_COUNT,
@@ -25,7 +25,6 @@ function readAllSlots(): (SaveMeta | null)[] {
 }
 
 const WALL_PREVIEW = {
-  chiikawa: `url(${WALLPAPER_SRC}) center/cover, #7fd6e6`,
   bliss: "linear-gradient(#3b8de8 0%, #9fd0f7 55%, #6fcb47 56%, #3fa63a 100%)",
   sunset: "linear-gradient(#6a5ad8 0%, #ff9aa8 55%, #5f7fc8 56%, #3a4f8c 100%)",
   night: "linear-gradient(#0b1a4a 0%, #3d62b8 55%, #17604a 56%, #0e3a30 100%)",

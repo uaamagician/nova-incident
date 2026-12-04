@@ -7,6 +7,7 @@ import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
 import ToastHost from "./ToastHost";
+import StatusIsland from "./StatusIsland";
 import Wallpaper from "./Wallpaper";
 import { THEMES } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
@@ -36,8 +37,8 @@ const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "n
 
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
-const ICON_GRID_STEP_Y = 88;
-const ICON_GRID_STEP_X = 96;
+const ICON_GRID_STEP_Y = 112;
+const ICON_GRID_STEP_X = 116;
 const TASKBAR_H = 44;
 
 function defaultIconPos(index: number) {
@@ -100,6 +101,7 @@ export default function Desktop() {
       </AnimatePresence>
 
       <Taskbar />
+      <StatusIsland />
       <ToastHost />
     </div>
   );
