@@ -8,11 +8,14 @@ import { endingReached } from "@/lib/story";
 import {
   SLOT_COUNT,
   SaveMeta,
+  clearBackupSave,
   clearSlot,
   exportSave,
   parseImport,
   readAutosave,
+  readBackupSave,
   readSlot,
+  requestNewGame,
   writeSlot,
 } from "@/lib/saves";
 
@@ -55,6 +58,7 @@ export default function SettingsApp() {
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const auto = readAutosave();
+  const [backup, setBackup] = useState<SaveMeta | null>(readBackupSave);
 
   function save(n: number) {
     const ok = writeSlot(n, game);
@@ -115,12 +119,27 @@ export default function SettingsApp() {
   function reset() {
     if (!confirmReset) {
       setConfirmReset(true);
-      setMsg("再按一次「確定重新開始」才會清掉目前進度(存檔槽不受影響)。");
+      setMsg("再按一次「確定重新開始」才會清掉目前進度(存檔槽不受影響,舊進度會先備份,見下方「開始新遊戲前的備份」)。");
       return;
     }
     setConfirmReset(false);
+    requestNewGame(); // 先把目前的自動存檔備份起來,新遊戲不會真的覆蓋掉它
     setGame({ ...DEFAULT_GAME_STATE, updatedAt: new Date().getTime() });
-    setMsg("已重新開始新遊戲。");
+    setBackup(readBackupSave());
+    setMsg("已重新開始新遊戲。舊進度沒有不見,在下方「開始新遊戲前的備份」可以讀回來。");
+  }
+
+  function loadBackup() {
+    const s = backup ?? readBackupSave();
+    if (!s) return;
+    setGame({ ...s.game, updatedAt: new Date().getTime() });
+    setMsg("已讀回開始新遊戲前的進度。");
+  }
+
+  function dismissBackup() {
+    clearBackupSave();
+    setBackup(null);
+    setMsg("已清除那份備份。");
   }
 
   return (
@@ -186,12 +205,31 @@ export default function SettingsApp() {
 
       <div className={card}>
         <div className="font-bold mb-1.5">重新開始</div>
+        <div className="text-[#6b7ba0] mb-2">按下去不會真的刪掉舊進度,會先備份一份,見下方。</div>
         <button
           className={`${btn} ${confirmReset ? "!border-[#e0452a] !text-[#c0301a]" : ""}`}
           onClick={reset}
         >
           {confirmReset ? "確定重新開始" : "開始新遊戲"}
         </button>
+      </div>
+
+      <div className={card}>
+        <div className="font-bold mb-1.5">開始新遊戲前的備份</div>
+        {backup ? (
+          <div className="flex items-center justify-between gap-2 rounded-md bg-[#f4f8ff] border border-[#dbe6fb] px-2.5 py-2">
+            <div className="min-w-0 text-[#6b7ba0] truncate">
+              {fmt(backup.savedAt)} · 章節 {backup.game.chapter} · 風險 {backup.game.risk} · NT$
+              {backup.game.money.toLocaleString()}
+            </div>
+            <div className="flex gap-1.5 shrink-0">
+              <button className={btn} onClick={loadBackup}>讀回這份</button>
+              <button className={btn} onClick={dismissBackup}>清除</button>
+            </div>
+          </div>
+        ) : (
+          <div className="text-[#6b7ba0]">目前沒有備份。每次按「開始新遊戲」,舊進度都會先存在這裡。</div>
+        )}
       </div>
 
         </>

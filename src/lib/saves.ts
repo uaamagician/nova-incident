@@ -36,7 +36,29 @@ export function normalize(raw: Partial<GameState>): GameState {
 }
 
 const NEW_KEY = "vins-os:newgame";
+const BACKUP_KEY = "vins-os:prevsave";
+
+// 「開始新遊戲」不等於「丟掉舊進度」:先把目前的自動存檔搬進一個備份格,
+// 之後在設定 → 存檔可以讀回來,新遊戲不會真的覆蓋掉它。
+function backupAutosave() {
+  try {
+    const current = localStorage.getItem(AUTO_KEY);
+    if (current) localStorage.setItem(BACKUP_KEY, current);
+  } catch {}
+}
+
+export function readBackupSave(): SaveMeta | null {
+  return read(BACKUP_KEY);
+}
+
+export function clearBackupSave() {
+  try {
+    localStorage.removeItem(BACKUP_KEY);
+  } catch {}
+}
+
 export function requestNewGame() {
+  backupAutosave();
   try {
     localStorage.removeItem(AUTO_KEY);
     localStorage.setItem(NEW_KEY, "1");
