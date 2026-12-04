@@ -15,10 +15,17 @@ const assistantChat = httpsCallable<
 function fallbackReply(text: string, g: { risk: number; money: number; flags: Record<string, boolean> }) {
   const f = g.flags;
   if (/做什麼|怎麼辦|下一步|卡住|提示/.test(text)) {
-    if (!f.rangePracticeBypassed) return "先去瀏覽器的「資安小學堂」讀第一課,然後在終端機 connect range.practice。登入欄位也許有你沒想過的寫法。";
+    if (!f.rangePracticeBypassed) return "先去瀏覽器的「資安小學堂」讀第一課(最下面有三個小工具提示),然後在終端機 connect range.practice、login。卡住的話,問我「靶場怎麼登入?」。";
     if (!f.northbayLeaked) return "信箱裡有新信。讀過「北灣小舖」那封,再看 wave://job,終端機會多一個目標。";
     if (!f.path_report && !f.path_greed && !f.path_cautious) return "你現在有選擇:回覆信箱裡的幾封信,決定接下來的方向。每個選擇都有後果。";
     return "主線已經走得差不多了。回頭看看信箱、備忘錄的任務清單,也許還有沒做完的事。";
+  }
+  if (/注入|sql|引號|登入|admin|帳號|union|搜尋|查詢/i.test(text)) {
+    if (!f.rangePracticeBypassed)
+      return "靶場的登入是把你填的帳號密碼直接拼進一段查詢。帳號欄位用單引號 ' 跳出字串,加上永遠成立的條件 OR 1=1,再用 -- 把後面的密碼檢查變成註解,就能繞過。帳號名稱不重要,密碼亂填就好。完整寫法:' OR 1=1 --";
+    if (!f.northbayLeaked)
+      return "北灣小舖的搜尋是把關鍵字拼進 LIKE '%關鍵字%'。用 ' 跳出來,接 UNION SELECT 兩個欄位 FROM 另一張表,最後用 -- 註解掉結尾。管理備註表叫 admin_notes,欄位叫 note。完整寫法:x' UNION SELECT note, 0 FROM admin_notes --";
+    return "這類問題的根源是「把使用者輸入直接拼進查詢」。真正的修法是參數化查詢,把輸入只當成資料,不當成指令。";
   }
   if (/商店|軟體|下載|安裝/.test(text)) return "桌面上有「Wave 商店」。圖片檢視器、壓縮檔工具、防毒軟體、音樂都在裡面,多數免費。";
   if (/壓縮|zip|密碼/.test(text)) return "工具包.zip 的密碼不在信裡。想想看,中間人說那是「你自己拍的夜景」,細節都在照片的詳細資料裡。需要先在商店裝好「喵看圖」跟「拉鍊精靈」。";
@@ -42,7 +49,7 @@ function fallbackReply(text: string, g: { risk: number; money: number; flags: Re
   return "這個我還在學習中。你可以問我「現在該做什麼」「風險值是什麼」「我的錢安全嗎」。";
 }
 
-const SUGGESTIONS = ["我現在該做什麼?", "風險值是什麼意思?", "怎麼避免中毒?", "我賺的這些錢安全嗎?"];
+const SUGGESTIONS = ["我現在該做什麼?", "靶場怎麼登入?", "風險值是什麼意思?", "怎麼避免中毒?", "我賺的這些錢安全嗎?"];
 
 export default function AssistantApp() {
   const risk = useDesktopStore((s) => s.game.risk);

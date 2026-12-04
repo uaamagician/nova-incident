@@ -58,7 +58,6 @@ function getSuggestions(input: string, readMail: string[]): Suggestion[] {
   }
   return [];
 }
-const HINT_AFTER_FAILS = 2;
 
 export default function TerminalApp() {
   const [lines, setLines] = useState<string[]>([
@@ -100,16 +99,29 @@ export default function TerminalApp() {
 
     if (result.error) {
       print(`[練習靶場] 查詢語法錯誤:${result.error}`);
+      print("[提示] 看到語法錯誤是好事:代表你輸入的內容真的跑進查詢裡了。想想看,被你擠壞的結尾要怎麼處理掉?");
       return;
     }
     if (result.rows.length === 0) {
       print("[練習靶場] 登入失敗:帳號或密碼不正確。");
       const fails = loginFails + 1;
       setLoginFails(fails);
-      if (fails === HINT_AFTER_FAILS) {
+      if (fails === 1) {
+        print(
+          "[提示] 這個靶場是把你輸入的內容直接拼進這段查詢:",
+          "  SELECT username, role FROM users WHERE username = '<帳號>' AND password = '<密碼>'"
+        );
+      } else if (fails === 2) {
         print(
           "[提示] 密碼大概猜不到,但帳號欄位本身如果能讓判斷式變成「永遠成立」,後面的密碼檢查可能就不重要了。"
         );
+      } else if (fails === 4) {
+        print(
+          "[提示] 三個工具:單引號 ' 可以提前結束字串;OR 1=1 永遠成立;兩個減號 -- 會把後面全部變成註解。",
+          "  帳號欄位自己組合看看,密碼隨便填。"
+        );
+      } else if (fails >= 6 && fails % 2 === 0) {
+        print("[提示·答案] 帳號欄輸入:  ' OR 1=1 --   密碼隨便填。(記得中間的空格)");
       }
       return;
     }
@@ -135,6 +147,7 @@ export default function TerminalApp() {
     const result = await searchProducts(keyword);
     if (result.error) {
       print(`[northbay.biz] 查詢語法錯誤:${result.error}`);
+      print("[提示] 語法錯誤代表你的輸入真的進到查詢裡了。檢查引號、欄位數,以及結尾剩下的 %' 有沒有被 -- 註解掉。");
       return;
     }
     if (result.rows.length === 0) {
@@ -171,7 +184,19 @@ export default function TerminalApp() {
     } else {
       const fails = searchFails + 1;
       setSearchFails(fails);
-      if (fails === HINT_AFTER_FAILS) {
+      if (fails === 1) {
+        print(
+          "[提示] 這個搜尋是把關鍵字直接拼進這段查詢:",
+          "  SELECT name, price FROM products WHERE name LIKE '%<關鍵字>%'"
+        );
+      } else if (fails === 4) {
+        print(
+          "[提示] 用 ' 跳出字串,接 UNION SELECT <兩個欄位> FROM <另一張表>,最後用 -- 註解掉結尾。",
+          "  管理用的備註表叫 admin_notes,裡面有個欄位叫 note;價格那欄可以隨便放個數字。"
+        );
+      } else if (fails >= 6 && fails % 2 === 0) {
+        print("[提示·答案] search x' UNION SELECT note, 0 FROM admin_notes --");
+      } else if (fails === 2) {
         print(
           "[提示] 這個搜尋只會回傳「商品名稱」和「價格」兩欄。如果能讓資料庫從另一張表(例如管理用的備註表)多擠出一欄位數、型別都對得上的資料接在後面……"
         );
