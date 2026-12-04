@@ -1,153 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
-
-interface PageLink {
-  label: string;
-  url: string;
-  flag?: string;
-}
-
-const PAGES: Record<string, { title: string; body: string; links?: PageLink[] }> = {
-  "wave://home": {
-    title: "Wave 搜尋",
-    body: "輸入網址列的頁面名稱來瀏覽,或從下面的書籤開始。",
-    links: [
-      { label: "資安小學堂(部落格)", url: "wave://blog" },
-      { label: "校園公布欄", url: "wave://campus" },
-      { label: "學生論壇「夜貓子」", url: "wave://forum" },
-      { label: "資安新聞週報", url: "wave://news" },
-    ],
-  },
-  "wave://campus": {
-    title: "校園公布欄",
-    body: `【資訊中心】本學期資訊安全週活動預告:下個月第二週,歡迎各系同學參加「負責任的漏洞通報」工作坊。
-
-【學務處】提醒同學:使用校內網路進行任何未經授權的測試,依校規屬於違規行為。若有課程實作需求,請洽授課老師取得授權環境。
-
-【圖書館】期中考週延長開放至凌晨一點,自習區需刷學生證入場。
-
-【學生會】社團聚餐報名倒數三天,吃火鍋 vs. 吃燒肉,投票請見論壇。`,
-    links: [{ label: "返回首頁", url: "wave://home" }],
-  },
-  "wave://forum": {
-    title: "學生論壇「夜貓子」",
-    body: `[熱門] 有人覺得資安概論的報告很難寫嗎?(32 則回覆)
-  > 「我們組只有兩個人在動,另一個失蹤兩週了。」
-  > 「先寫自己熟的部分,別拖。」
-
-[熱門] 聽說宿舍網路最近被查?(18 則回覆)
-  > 「資訊中心好像有發通知,但沒講到底是誰。」
-  > 「別亂猜,說不定只是例行巡檢。」
-
-[閒聊] 圖書館三樓的插座到底誰佔著不放
-[閒聊] 期中考後有沒有人要一起去吃飯
-
-——論壇的氣氛很日常。你有一種感覺:這裡的每個人都以為,自己的生活跟你的不一樣。`,
-    links: [{ label: "返回首頁", url: "wave://home" }],
-  },
-  "wave://news": {
-    title: "資安新聞週報",
-    body: `【本週觀察】許多小型網站因為沒有檢查使用者輸入,導致資料庫被「多問一句」而洩漏資料。專家提醒:開發者應該使用參數化查詢,而不是把使用者輸入直接拼進指令裡。
-
-【案例分享】某社群平台曾因為搜尋功能沒有妥善處理輸入,而讓管理用資料表的內容被讀出。事後平台公開道歉,並提供受影響使用者協助。
-
-【延伸閱讀】「發現漏洞之後該怎麼辦?」——越來越多企業設有漏洞通報管道,甚至提供獎勵金,鼓勵白帽研究者負責任地通報。
-
-本週觀察到的共同點:被修好的洞,幾乎都是有人願意寫那封「通知信」。`,
-    links: [{ label: "返回首頁", url: "wave://home" }],
-  },
-  "wave://blog/post4": {
-    title: "第四課:發現漏洞之後",
-    body: `前面三課都在教你怎麼「看出問題」。這一課要講的是,看出問題之後呢?
-
-有三種人:
-一種人把它拿去換錢,覺得這是自己的本事;
-一種人什麼都不做,假裝沒看到;
-還有一種人,寫一封信給網站的主人。
-
-一封好的通報信大概長這樣:
-  1. 說明你在哪裡發現了什麼(不用寫攻擊字串)
-  2. 說明它可能造成什麼影響
-  3. 建議可以怎麼修
-  4. 不要附上任何真實使用者的資料
-
-這種事沒有人會鼓掌。但這是這個行業裡,唯一值得驕傲的作法。
-
-——過來人`,
-    links: [{ label: "回到部落格首頁", url: "wave://blog" }],
-  },
-  "wave://blog": {
-    title: "資安小學堂",
-    body: "一個不定期更新的教學部落格,作者自稱「過來人」。目前有三篇文章,偶爾會有新的。",
-    links: [
-      { label: "第一課:輸入驗證是什麼?", url: "wave://blog/post1" },
-      { label: "第二課:自己動手,別只是看", url: "wave://blog/post2" },
-      { label: "第三課:當查詢可以「多問一句」", url: "wave://blog/post3" },
-      { label: "第四課:發現漏洞之後", url: "wave://blog/post4", flag: "northbayLeaked" },
-    ],
-  },
-  "wave://blog/post1": {
-    title: "第一課:輸入驗證是什麼?",
-    body: `很多系統的登入頁面,背後其實是把你填的帳號密碼,直接拼成一段查詢指令丟給資料庫。
-如果網站沒有好好檢查輸入的內容,你填入的文字本身,就有可能改變這段指令原本的意思——
-而不只是「填錯密碼」那麼單純。
-
-這聽起來有點抽象,用講的很難懂,所以我另外架了一個練習用的靶場,把一個刻意沒做好檢查的
-登入頁面搬進去,讓你自己摸摸看。它只存在在這裡,跟任何真實網站都無關。
-
-在終端機輸入:
-  connect range.practice
-連上之後,試著用 login 指令,自己摸索看看——不用照抄任何東西,多試幾次。
-
-給一點方向:查詢指令通常長這樣——「帳號是 A 而且密碼是 B」。如果你填的內容裡剛好帶了
-資料庫看得懂的符號(例如單引號),這句話的結構就可能被你改寫,甚至變成一句
-「不管後面寫什麼都成立」的話。密碼就不一定要猜對了。多試幾種帳號欄位的寫法看看。`,
-    links: [{ label: "下一課:自己動手,別只是看", url: "wave://blog/post2" }],
-  },
-  "wave://blog/post2": {
-    title: "第二課:自己動手,別只是看",
-    body: `如果你剛剛在靶場裡試出一點東西了——先別急著往下讀,回去終端機裡再多試幾種輸入。
-觀察它什麼時候「登入成功」、什麼時候不會,比我在這裡講解法更有用。
-
-這系列文章之後會聊到:為什麼這種問題在真實世界造成過不少資料外洩事件、
-網站開發者該怎麼修、還有……一些你可能會感興趣的「額外用途」。
-下一篇什麼時候寫,看留言區的反應。`,
-    links: [{ label: "下一課:當查詢可以「多問一句」", url: "wave://blog/post3" }],
-  },
-  "wave://blog/post3": {
-    title: "第三課:當查詢可以「多問一句」",
-    body: `上一課的重點是「讓判斷式變得永遠成立」。這一課講另一種更有意思的玩法:
-如果一個查詢只負責回答一件事(例如「符合關鍵字的商品」),但你可以在後面
-多接一句「順便也把另一張表的資料當作結果回傳」,只要兩句問的欄位數量和型別對得上,
-資料庫通常不會有意見。
-
-這招的專有名詞你自己查得到,我在這裡不多寫——查了就知道,這系列文章從頭到尾
-沒有一篇是把「指令」直接打給你抄的,因為那沒意義,你不會真的學到東西。
-
-如果你已經覺得練習靶場有點無聊了……看一下信箱,可能有東西適合你。`,
-  },
-  "wave://job": {
-    title: "北灣小舖",
-    body: `一個賣二手家具、露營用品的小型購物網站。首頁只有商品搜尋功能,看起來是外包給
-不知名工作室隨便做的,連 https 都沒配好。
-
-委託內容很簡單:「幫忙測試一下這個網站的搜尋功能安不安全」,事成後轉帳。
-對方只透過部落格的中間人聯絡,沒有留下真實姓名。
-
-在終端機輸入:
-  connect northbay.biz
-連上之後用 search <關鍵字> 試試看——用法跟練習靶場不一樣,這次要找的不是登入頁。`,
-  },
-};
-
-const HOME = "wave://home";
-
-let tabSeq = 1;
-function makeTab() {
-  return { id: `tab-${tabSeq++}`, history: [HOME], index: 0 };
-}
+import { PAGES } from "@/lib/webpages";
 
 interface Tab {
   id: string;
@@ -155,46 +10,166 @@ interface Tab {
   index: number;
 }
 
+let tabSeq = 1;
+function makeTab(home: string): Tab {
+  return { id: `tab-${tabSeq++}`, history: [home], index: 0 };
+}
+
+interface Site {
+  name: string;
+  host: string;
+  color: string;
+}
+
+const SITES: { match: (u: string) => boolean; site: Site }[] = [
+  { match: (u) => u.startsWith("wave://blog"), site: { name: "資安小學堂", host: "blog.wave", color: "#2f9e5a" } },
+  { match: (u) => u.startsWith("wave://campus"), site: { name: "校園公布欄", host: "campus.wave", color: "#2f74ea" } },
+  { match: (u) => u.startsWith("wave://forum"), site: { name: "夜貓子論壇", host: "forum.wave", color: "#f08a2e" } },
+  { match: (u) => u.startsWith("wave://news"), site: { name: "資安新聞週報", host: "news.wave", color: "#d94a4a" } },
+  { match: (u) => u.startsWith("wave://job"), site: { name: "北灣小舖", host: "northbay.biz", color: "#a1673a" } },
+];
+const HOME_SITE: Site = { name: "Wave", host: "wave", color: "#5b8def" };
+
+function siteOf(url: string): Site {
+  return SITES.find((s) => s.match(url))?.site ?? HOME_SITE;
+}
+
+const BOOKMARKS = [
+  { label: "首頁", url: "wave://home" },
+  { label: "資安小學堂", url: "wave://blog" },
+  { label: "校園公布欄", url: "wave://campus" },
+  { label: "夜貓子論壇", url: "wave://forum" },
+  { label: "資安週報", url: "wave://news" },
+];
+
+function Favicon({ color, size = 14 }: { color: string; size?: number }) {
+  return (
+    <span
+      className="inline-block rounded-full shrink-0"
+      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 30%, #fff8, ${color} 60%)` }}
+    />
+  );
+}
+
+function renderBody(text: string, dark: boolean) {
+  const lines = text.split("\n");
+  const out: React.ReactNode[] = [];
+  let para: string[] = [];
+  let code: string[] = [];
+  const flushPara = () => {
+    if (para.length) {
+      out.push(
+        <p key={`p${out.length}`} className="whitespace-pre-wrap leading-relaxed mb-3">
+          {para.join("\n")}
+        </p>
+      );
+      para = [];
+    }
+  };
+  const flushCode = () => {
+    if (code.length) {
+      out.push(
+        <pre
+          key={`c${out.length}`}
+          className={`font-mono text-[12px] rounded-md px-3 py-2 mb-3 overflow-x-auto ${
+            dark ? "bg-[#0f1218] text-[#9fe8c7]" : "bg-[#eef2f7] text-[#1d4d3a]"
+          }`}
+        >
+          {code.join("\n")}
+        </pre>
+      );
+      code = [];
+    }
+  };
+  for (const line of lines) {
+    if (line.trim() === "") {
+      flushPara();
+      flushCode();
+    } else if (/^ {2}\S/.test(line)) {
+      flushPara();
+      code.push(line.trim());
+    } else {
+      flushCode();
+      para.push(line);
+    }
+  }
+  flushPara();
+  flushCode();
+  return out;
+}
+
+function searchPages(q: string) {
+  const k = q.trim().toLowerCase();
+  if (!k) return [];
+  return Object.entries(PAGES).filter(
+    ([url, p]) => url !== "wave://home" && (p.title.toLowerCase().includes(k) || p.body.toLowerCase().includes(k))
+  );
+}
+
 export default function BrowserApp() {
   const flags = useDesktopStore((s) => s.game.flags);
-  const [tabs, setTabs] = useState<Tab[]>([makeTab()]);
+  const prefs = useDesktopStore((s) => s.prefs);
+  const home = prefs.browserHome;
+  const dark = prefs.browserDark;
+
+  const [tabs, setTabs] = useState<Tab[]>(() => [makeTab(home)]);
   const [activeId, setActiveId] = useState(tabs[0].id);
+  const [loading, setLoading] = useState(false);
   const addressRef = useRef<HTMLInputElement>(null);
+  const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const active = tabs.find((t) => t.id === activeId)!;
+  useEffect(() => () => {
+    if (loadTimer.current) clearTimeout(loadTimer.current);
+  }, []);
+
+  const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
   const url = active.history[active.index];
+  const isSearch = url.startsWith("wave://search?q=");
+  const query = isSearch ? decodeURIComponent(url.slice("wave://search?q=".length)) : "";
   const page = PAGES[url];
+  const site = siteOf(url);
 
-  function goFromAddressBar() {
-    go(addressRef.current?.value ?? "");
+  const c = dark
+    ? { strip: "#1b1d23", tab: "#2a2d35", tabOn: "#33373f", bar: "#33373f", pill: "#23262d", page: "#1b1e25", text: "#d8dbe6", sub: "#8f95a6", line: "#2f333c", chip: "#2a2d35" }
+    : { strip: "#dee1e6", tab: "#cfd3da", tabOn: "#ffffff", bar: "#ffffff", pill: "#eef1f6", page: "#ffffff", text: "#1f2937", sub: "#6b7280", line: "#e3e6ec", chip: "#eef1f6" };
+
+  function startLoading() {
+    setLoading(true);
+    if (loadTimer.current) clearTimeout(loadTimer.current);
+    loadTimer.current = setTimeout(() => setLoading(false), 420);
   }
 
-  function go(target: string) {
+  function go(raw: string) {
+    let target = raw.trim();
+    if (!target) return;
+    if (!target.startsWith("wave://")) target = `wave://search?q=${encodeURIComponent(target)}`;
+    startLoading();
     setTabs((ts) =>
       ts.map((t) => {
-        if (t.id !== activeId) return t;
+        if (t.id !== active.id) return t;
         const truncated = t.history.slice(0, t.index + 1);
         return { ...t, history: [...truncated, target], index: truncated.length };
       })
     );
   }
 
-  function back() {
-    setTabs((ts) =>
-      ts.map((t) => (t.id === activeId && t.index > 0 ? { ...t, index: t.index - 1 } : t))
-    );
+  function goFromBar() {
+    go(addressRef.current?.value ?? "");
   }
 
-  function forward() {
+  function step(delta: number) {
+    startLoading();
     setTabs((ts) =>
-      ts.map((t) =>
-        t.id === activeId && t.index < t.history.length - 1 ? { ...t, index: t.index + 1 } : t
-      )
+      ts.map((t) => {
+        if (t.id !== active.id) return t;
+        const i = t.index + delta;
+        return i < 0 || i >= t.history.length ? t : { ...t, index: i };
+      })
     );
   }
 
   function addTab() {
-    const t = makeTab();
+    const t = makeTab(home);
     setTabs((ts) => [...ts, t]);
     setActiveId(t.id);
   }
@@ -203,7 +178,7 @@ export default function BrowserApp() {
     setTabs((ts) => {
       const rest = ts.filter((t) => t.id !== id);
       if (rest.length === 0) {
-        const fresh = makeTab();
+        const fresh = makeTab(home);
         setActiveId(fresh.id);
         return [fresh];
       }
@@ -214,97 +189,170 @@ export default function BrowserApp() {
 
   function tabTitle(t: Tab) {
     const u = t.history[t.index];
-    return PAGES[u]?.title ?? u;
+    if (u.startsWith("wave://search?q=")) return "搜尋結果";
+    return PAGES[u]?.title ?? "找不到網頁";
   }
 
+  const navBtn =
+    "w-7 h-7 flex items-center justify-center rounded-full text-sm hover:bg-black/10 disabled:opacity-30 disabled:hover:bg-transparent";
+
+  const isHome = url === "wave://home";
+  const links = page?.links?.filter((l) => !l.flag || flags[l.flag]) ?? [];
+
   return (
-    <div className="flex flex-col h-full text-sm bg-[#1a1c24]">
-      <div className="flex items-end gap-0.5 px-1.5 pt-1.5 bg-[#14161d]">
-        {tabs.map((t) => (
-          <div
-            key={t.id}
-            onClick={() => setActiveId(t.id)}
-            className={`group flex items-center gap-1.5 max-w-[140px] px-2.5 py-1.5 rounded-t-md text-xs cursor-pointer ${
-              t.id === activeId
-                ? "bg-[#1a1c24] text-[#e6e8ef]"
-                : "bg-[#1f2129] text-[#8a8f9e] hover:bg-[#23252e]"
-            }`}
-          >
-            <span className="truncate">{tabTitle(t)}</span>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                closeTab(t.id);
-              }}
-              className="opacity-0 group-hover:opacity-100 hover:text-red-400 shrink-0 leading-none"
+    <div className="flex flex-col h-full text-sm" style={{ background: c.page, color: c.text }}>
+      <div className="flex items-end gap-0.5 px-2 pt-1.5" style={{ background: c.strip }}>
+        {tabs.map((t) => {
+          const on = t.id === active.id;
+          return (
+            <div
+              key={t.id}
+              onClick={() => setActiveId(t.id)}
+              className="group flex items-center gap-1.5 min-w-0 max-w-[170px] flex-1 px-3 py-1.5 rounded-t-lg text-xs cursor-default"
+              style={{ background: on ? c.tabOn : c.tab, color: on ? c.text : c.sub }}
             >
-              ×
-            </button>
-          </div>
-        ))}
-        <button
-          onClick={addTab}
-          className="px-2 py-1 text-xs text-[#8a8f9e] hover:text-[#e6e8ef] hover:bg-[#23252e] rounded-t-md"
-          title="新分頁"
-        >
+              <Favicon color={siteOf(t.history[t.index]).color} />
+              <span className="truncate flex-1">{tabTitle(t)}</span>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closeTab(t.id);
+                }}
+                className="w-4 h-4 rounded-full leading-none hover:bg-black/15 shrink-0"
+                title="關閉分頁"
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+        <button onClick={addTab} className="mb-1 ml-1 w-6 h-6 rounded-full hover:bg-black/10" title="新分頁">
           +
         </button>
       </div>
-      <div className="flex items-center gap-1.5 p-2 border-b border-[#2a2e38]">
-        <button
-          onClick={back}
-          disabled={active.index === 0}
-          className="w-6 h-6 flex items-center justify-center rounded text-[#9aa0b0] hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
-          title="上一頁"
-        >
-          ←
-        </button>
-        <button
-          onClick={forward}
-          disabled={active.index === active.history.length - 1}
-          className="w-6 h-6 flex items-center justify-center rounded text-[#9aa0b0] hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
-          title="下一頁"
-        >
-          →
-        </button>
-        <div className="flex-1 flex items-center gap-1.5 bg-[#20232c] border border-[#3a3f4b] rounded-full px-3 py-1">
-          <span className="text-[#6b7180] text-[10px]">🔒</span>
+
+      <div className="flex items-center gap-1 px-2 py-1.5" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
+        <button onClick={() => step(-1)} disabled={active.index === 0} className={navBtn} title="上一頁">←</button>
+        <button onClick={() => step(1)} disabled={active.index === active.history.length - 1} className={navBtn} title="下一頁">→</button>
+        <button onClick={() => (startLoading(), setTabs((ts) => [...ts]))} className={navBtn} title="重新整理">↻</button>
+        <button onClick={() => go(home)} className={navBtn} title="首頁">⌂</button>
+        <div className="flex-1 flex items-center gap-2 rounded-full px-3 py-1 mx-1" style={{ background: c.pill }}>
+          <span className="text-[11px]" style={{ color: c.sub }}>🔒</span>
           <input
             key={`${active.id}-${url}`}
             ref={addressRef}
-            defaultValue={url}
-            onKeyDown={(e) => e.key === "Enter" && goFromAddressBar()}
-            className="flex-1 bg-transparent text-xs outline-none font-mono"
+            defaultValue={isSearch ? `${query}` : url}
+            onKeyDown={(e) => e.key === "Enter" && goFromBar()}
+            onFocus={(e) => e.currentTarget.select()}
+            className="flex-1 bg-transparent text-xs outline-none"
+            style={{ color: c.text }}
+            placeholder="輸入網址或搜尋關鍵字"
           />
         </div>
-        <button
-          onClick={goFromAddressBar}
-          className="px-2.5 py-1 text-xs rounded-full bg-[#2d323f] border border-[#3a3f4b] hover:bg-[#363c4a]"
-        >
+        <button onClick={goFromBar} className="px-3 py-1 text-xs rounded-full text-white" style={{ background: site.color }}>
           前往
         </button>
       </div>
-      <div className="flex-1 p-4 overflow-auto">
-        {page ? (
-          <>
-            <div className="font-medium mb-2">{page.title}</div>
-            <p className="whitespace-pre-wrap leading-relaxed text-[#c3c7d1]">{page.body}</p>
-            {page.links && (
-              <div className="mt-4 flex flex-col gap-1.5 border-t border-[#2a2e38] pt-3">
-                {page.links.filter((l) => !l.flag || flags[l.flag]).map((l) => (
-                  <button
-                    key={l.url}
-                    onClick={() => go(l.url)}
-                    className="text-left text-sky-400 hover:underline text-xs"
+
+      {prefs.showBookmarks && (
+        <div className="flex items-center gap-1 px-2 py-1 overflow-x-auto" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
+          {BOOKMARKS.map((b) => (
+            <button
+              key={b.url}
+              onClick={() => go(b.url)}
+              className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] whitespace-nowrap hover:bg-black/10"
+              style={{ color: c.sub }}
+            >
+              <Favicon color={siteOf(b.url).color} size={11} />
+              {b.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="h-0.5 w-full" style={{ background: loading ? undefined : "transparent" }}>
+        {loading && <div className="h-full vins-progress" style={{ background: site.color }} />}
+      </div>
+
+      <div className="flex-1 overflow-auto">
+        {isHome ? (
+          <div className="flex flex-col items-center px-6 pt-8 pb-6">
+            <div className="text-4xl font-bold tracking-tight mb-1" style={{ color: site.color }}>
+              Wave
+            </div>
+            <div className="text-xs mb-5" style={{ color: c.sub }}>
+              想知道什麼?輸入關鍵字,或直接輸入 wave:// 網址
+            </div>
+            <input
+              onKeyDown={(e) => e.key === "Enter" && go(e.currentTarget.value)}
+              placeholder="搜尋 Wave…"
+              className="w-full max-w-sm rounded-full px-4 py-2 text-sm outline-none border"
+              style={{ background: c.pill, borderColor: c.line, color: c.text }}
+            />
+            <div className="grid grid-cols-4 gap-3 mt-7 w-full max-w-md">
+              {BOOKMARKS.slice(1).map((b) => (
+                <button key={b.url} onClick={() => go(b.url)} className="flex flex-col items-center gap-1.5 group">
+                  <span
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-lg font-bold shadow group-hover:scale-105 transition-transform"
+                    style={{ background: siteOf(b.url).color }}
                   >
-                    → {l.label}
-                  </button>
-                ))}
-              </div>
+                    {b.label[0]}
+                  </span>
+                  <span className="text-[11px] text-center" style={{ color: c.sub }}>{b.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : isSearch ? (
+          <div className="max-w-xl mx-auto px-6 py-5">
+            <div className="text-xs mb-3" style={{ color: c.sub }}>搜尋「{query}」</div>
+            {searchPages(query).length === 0 ? (
+              <div style={{ color: c.sub }}>找不到相關結果。試試「靶場」「漏洞」「論壇」。</div>
+            ) : (
+              searchPages(query).map(([u, p]) => (
+                <button key={u} onClick={() => go(u)} className="block text-left w-full mb-4">
+                  <div className="text-[11px]" style={{ color: c.sub }}>{u}</div>
+                  <div className="text-base font-medium hover:underline" style={{ color: siteOf(u).color }}>{p.title}</div>
+                  <div className="text-xs line-clamp-2" style={{ color: c.sub }}>{p.body.replace(/\s+/g, " ")}</div>
+                </button>
+              ))
             )}
-          </>
+          </div>
+        ) : page ? (
+          <div>
+            <div className="flex items-center gap-2 px-6 py-2.5 text-white" style={{ background: site.color }}>
+              <Favicon color="#ffffff" size={12} />
+              <span className="font-bold text-sm">{site.name}</span>
+              <span className="text-[11px] opacity-80">{site.host}</span>
+            </div>
+            <div className="max-w-xl mx-auto px-6 py-5">
+              <h1 className="text-lg font-bold mb-3">{page.title}</h1>
+              <div className="text-[13px]">{renderBody(page.body, dark)}</div>
+              {links.length > 0 && (
+                <div className="mt-4 pt-3 flex flex-col gap-1.5" style={{ borderTop: `1px solid ${c.line}` }}>
+                  {links.map((l) => (
+                    <button
+                      key={l.url}
+                      onClick={() => go(l.url)}
+                      className="text-left text-xs hover:underline"
+                      style={{ color: siteOf(l.url).color }}
+                    >
+                      → {l.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         ) : (
-          <div className="text-[#9aa0b0]">找不到這個頁面</div>
+          <div className="flex flex-col items-center justify-center h-full gap-2 px-6 text-center">
+            <div className="text-4xl">:(</div>
+            <div className="font-medium">找不到這個網頁</div>
+            <div className="text-xs" style={{ color: c.sub }}>檢查一下網址有沒有打錯,或回到首頁。</div>
+            <button onClick={() => go(home)} className="mt-2 px-4 py-1.5 rounded-full text-xs text-white" style={{ background: HOME_SITE.color }}>
+              回到首頁
+            </button>
+          </div>
         )}
       </div>
     </div>

@@ -7,6 +7,7 @@ import AssistantApp from "./apps/AssistantApp";
 import FolderApp from "./apps/FolderApp";
 import TrashApp from "./apps/TrashApp";
 import WalletApp from "./apps/WalletApp";
+import SettingsApp from "./apps/SettingsApp";
 
 export default function AppRenderer({ appId }: { appId: AppId }) {
   switch (appId) {
@@ -26,6 +27,8 @@ export default function AppRenderer({ appId }: { appId: AppId }) {
       return <TrashApp />;
     case "wallet":
       return <WalletApp />;
+    case "settings":
+      return <SettingsApp />;
     default:
       return null;
   }

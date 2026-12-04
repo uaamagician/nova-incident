@@ -6,7 +6,8 @@ export type AppId =
   | "assistant"
   | "folder"
   | "trash"
-  | "wallet";
+  | "wallet"
+  | "settings";
 
 export interface WindowState {
   id: string;
@@ -18,6 +19,7 @@ export interface WindowState {
   height: number;
   zIndex: number;
   minimized: boolean;
+  restore?: { x: number; y: number; width: number; height: number };
 }
 
 export interface Transaction {
@@ -62,4 +64,5 @@ export const APP_META: Record<AppId, { label: string; icon: string }> = {
   folder: { label: "資料夾", icon: "📁" },
   trash: { label: "垃圾桶", icon: "🗑️" },
   wallet: { label: "錢包", icon: "💰" },
+  settings: { label: "設定", icon: "⚙️" },
 };

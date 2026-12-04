@@ -67,6 +67,12 @@ const PATHS: Record<AppId, React.ReactNode> = {
       <path d="M15.5 12.5h3.5v3h-3.5a1.5 1.5 0 010-3z" />
     </>
   ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6" />
+    </>
+  ),
 };
 
 export default function AppIcon({ id, className }: { id: AppId; className?: string }) {

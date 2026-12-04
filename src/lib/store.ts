@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { AppId, DEFAULT_GAME_STATE, GameState, WindowState } from "./types";
+import { Prefs, loadPrefs, savePrefs } from "./prefs";
 
 let zCounter = 1;
 
@@ -9,6 +10,8 @@ interface DesktopStore {
   uid: string | null;
   loaded: boolean;
   iconPositions: Partial<Record<AppId, { x: number; y: number }>>;
+  prefs: Prefs;
+  setPrefs: (patch: Partial<Prefs>) => void;
 
   setUid: (uid: string | null) => void;
   setGame: (g: GameState) => void;
@@ -21,6 +24,8 @@ interface DesktopStore {
   focusWindow: (id: string) => void;
   moveWindow: (id: string, x: number, y: number) => void;
   minimizeWindow: (id: string) => void;
+  resizeWindow: (id: string, x: number, y: number, width: number, height: number) => void;
+  toggleMaximize: (id: string) => void;
 }
 
 export const useDesktopStore = create<DesktopStore>((set, get) => ({
@@ -29,6 +34,13 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   uid: null,
   loaded: false,
   iconPositions: {},
+  prefs: loadPrefs(),
+  setPrefs: (patch) =>
+    set((s) => {
+      const prefs = { ...s.prefs, ...patch };
+      savePrefs(prefs);
+      return { prefs };
+    }),
 
   setUid: (uid) => set({ uid }),
   setGame: (g) => set({ game: g }),
@@ -86,5 +98,30 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       windows: s.windows.map((w) =>
         w.id === id ? { ...w, minimized: true } : w
       ),
+    })),
+
+  resizeWindow: (id, x, y, width, height) =>
+    set((s) => ({
+      windows: s.windows.map((w) =>
+        w.id === id ? { ...w, x, y, width, height, restore: undefined } : w
+      ),
+    })),
+
+  toggleMaximize: (id) =>
+    set((s) => ({
+      windows: s.windows.map((w) => {
+        if (w.id !== id) return w;
+        if (w.restore) {
+          return { ...w, ...w.restore, restore: undefined };
+        }
+        return {
+          ...w,
+          restore: { x: w.x, y: w.y, width: w.width, height: w.height },
+          x: 0,
+          y: 0,
+          width: window.innerWidth,
+          height: window.innerHeight - 44,
+        };
+      }),
     })),
 }));

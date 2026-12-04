@@ -8,6 +8,7 @@ import Window from "./Window";
 import Taskbar from "./Taskbar";
 import DesktopWidget from "./DesktopWidget";
 import Wallpaper from "./Wallpaper";
+import { THEMES } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
 import { AppId } from "@/lib/types";
 
@@ -20,18 +21,25 @@ const ALL_ICON_ORDER: AppId[] = [
   "folder",
   "trash",
   "wallet",
+  "settings",
 ];
 
 // These never needed a story trigger — always show them regardless of what
 // an older save's unlockedApps array happened to contain at the time.
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings"];
 
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
-const ICON_GRID_STEP_Y = 92;
+const ICON_GRID_STEP_Y = 88;
+const ICON_GRID_STEP_X = 96;
+const TASKBAR_H = 44;
 
 function defaultIconPos(index: number) {
-  return { x: ICON_GRID_X, y: ICON_GRID_Y + index * ICON_GRID_STEP_Y };
+  const viewH = typeof window === "undefined" ? 700 : window.innerHeight;
+  const perColumn = Math.max(1, Math.floor((viewH - TASKBAR_H - ICON_GRID_Y) / ICON_GRID_STEP_Y));
+  const col = Math.floor(index / perColumn);
+  const row = index % perColumn;
+  return { x: ICON_GRID_X + col * ICON_GRID_STEP_X, y: ICON_GRID_Y + row * ICON_GRID_STEP_Y };
 }
 
 export default function Desktop() {
@@ -42,6 +50,7 @@ export default function Desktop() {
   const openApp = useDesktopStore((s) => s.openApp);
   const iconPositions = useDesktopStore((s) => s.iconPositions);
   const moveIcon = useDesktopStore((s) => s.moveIcon);
+  const prefs = useDesktopStore((s) => s.prefs);
 
   const icons = ALL_ICON_ORDER.filter(
     (id) => ALWAYS_UNLOCKED.includes(id) || unlockedApps.includes(id)
@@ -56,8 +65,11 @@ export default function Desktop() {
   }
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-[#74b9f5]">
-      <Wallpaper />
+    <div
+      className="relative w-full h-screen overflow-hidden bg-[#74b9f5]"
+      style={THEMES[prefs.theme].vars as React.CSSProperties}
+    >
+      <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} />
       <DesktopWidget />
 
       {icons.map((id, i) => {

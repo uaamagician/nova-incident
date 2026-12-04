@@ -5,7 +5,8 @@ import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { useDesktopStore } from "./store";
-import { DEFAULT_GAME_STATE } from "./types";
+import { GameState } from "./types";
+import { normalize, readAutosave, writeAutosave } from "./saves";
 
 export function useGameSave() {
   const setUid = useDesktopStore((s) => s.setUid);
@@ -16,39 +17,60 @@ export function useGameSave() {
   const loaded = useDesktopStore((s) => s.loaded);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // sign in + load
+  // load: newest of (cloud save, local autosave); never block on a cloud failure
   useEffect(() => {
+    let finished = false;
+    const finish = (g: GameState | null) => {
+      if (finished) return;
+      finished = true;
+      if (g) setGame(g);
+      setLoaded(true);
+    };
+
+    const local = readAutosave();
+    // if sign-in or the cloud read is slow/broken, still start from the local save
+    const fallback = setTimeout(() => finish(local ? local.game : null), 6000);
+
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         try {
           await signInAnonymously(auth);
         } catch (e) {
           console.error("anonymous sign-in failed", e);
+          clearTimeout(fallback);
+          finish(local ? local.game : null);
         }
         return;
       }
       setUid(user.uid);
-      const ref = doc(db, "gameStates", user.uid);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        setGame({ ...DEFAULT_GAME_STATE, ...(snap.data() as any) });
-      } else {
-        await setDoc(ref, DEFAULT_GAME_STATE);
-        setGame(DEFAULT_GAME_STATE);
+      let cloud: GameState | null = null;
+      try {
+        const snap = await getDoc(doc(db, "gameStates", user.uid));
+        if (snap.exists()) cloud = normalize(snap.data() as Partial<GameState>);
+      } catch (e) {
+        console.error("cloud load failed", e);
       }
-      setLoaded(true);
+      clearTimeout(fallback);
+      const best =
+        cloud && local ? (cloud.updatedAt >= local.game.updatedAt ? cloud : local.game) : (cloud ?? local?.game ?? null);
+      finish(best);
     });
-    return () => unsub();
+    return () => {
+      clearTimeout(fallback);
+      unsub();
+    };
   }, [setUid, setGame, setLoaded]);
 
-  // autosave (debounced) whenever game state changes
+  // autosave: local immediately-ish, cloud best-effort
   useEffect(() => {
-    if (!loaded || !uid) return;
+    if (!loaded) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      const ref = doc(db, "gameStates", uid);
-      setDoc(ref, game).catch((e) => console.error("save failed", e));
-    }, 600);
+      writeAutosave(game);
+      if (uid) {
+        setDoc(doc(db, "gameStates", uid), game).catch((e) => console.error("cloud save failed", e));
+      }
+    }, 500);
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };

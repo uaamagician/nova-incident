@@ -11,6 +11,7 @@ const APPS: { id: AppId; name: string; desc: string }[] = [
   { id: "folder", name: "資料夾", desc: "存檔案,也可以把東西丟進垃圾桶。" },
   { id: "trash", name: "垃圾桶", desc: "被刪掉的東西,可能藏著線索。" },
   { id: "wallet", name: "錢包", desc: "顯示你目前累積了多少錢。" },
+  { id: "settings", name: "設定", desc: "存檔、讀檔、匯出/匯入存檔檔案,或重新開始遊戲。遊戲也會自動存檔。" },
 ];
 
 export default function HowToPlayPage() {

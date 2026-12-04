@@ -6,6 +6,22 @@ import { WindowState, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
 import AppIcon from "./AppIcon";
 
+const MIN_W = 320;
+const MIN_H = 220;
+
+type Dir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+
+const HANDLES: { dir: Dir; cls: string; cursor: string }[] = [
+  { dir: "n", cls: "top-0 left-3 right-3 h-1.5", cursor: "ns-resize" },
+  { dir: "s", cls: "bottom-0 left-3 right-3 h-1.5", cursor: "ns-resize" },
+  { dir: "w", cls: "left-0 top-3 bottom-3 w-1.5", cursor: "ew-resize" },
+  { dir: "e", cls: "right-0 top-3 bottom-3 w-1.5", cursor: "ew-resize" },
+  { dir: "nw", cls: "top-0 left-0 w-3 h-3", cursor: "nwse-resize" },
+  { dir: "ne", cls: "top-0 right-0 w-3 h-3", cursor: "nesw-resize" },
+  { dir: "sw", cls: "bottom-0 left-0 w-3 h-3", cursor: "nesw-resize" },
+  { dir: "se", cls: "bottom-0 right-0 w-4 h-4", cursor: "nwse-resize" },
+];
+
 export default function Window({
   win,
   children,
@@ -17,15 +33,21 @@ export default function Window({
   const focusWindow = useDesktopStore((s) => s.focusWindow);
   const moveWindow = useDesktopStore((s) => s.moveWindow);
   const minimizeWindow = useDesktopStore((s) => s.minimizeWindow);
-  const isTop = useDesktopStore((s) => Math.max(...s.windows.filter((w) => !w.minimized).map((w) => w.zIndex)) === win.zIndex);
+  const resizeWindow = useDesktopStore((s) => s.resizeWindow);
+  const toggleMaximize = useDesktopStore((s) => s.toggleMaximize);
+  const isTop = useDesktopStore(
+    (s) => Math.max(...s.windows.filter((w) => !w.minimized).map((w) => w.zIndex)) === win.zIndex
+  );
   const dragRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(null);
 
   if (win.minimized) return null;
 
   const meta = APP_META[win.appId];
+  const maximized = !!win.restore;
 
   function onDragStart(e: React.MouseEvent) {
     focusWindow(win.id);
+    if (maximized) return;
     dragRef.current = { startX: e.clientX, startY: e.clientY, ox: win.x, oy: win.y };
     window.addEventListener("mousemove", onDragMove);
     window.addEventListener("mouseup", onDragEnd);
@@ -33,13 +55,48 @@ export default function Window({
   function onDragMove(e: MouseEvent) {
     const d = dragRef.current;
     if (!d) return;
-    moveWindow(win.id, d.ox + (e.clientX - d.startX), d.oy + (e.clientY - d.startY));
+    moveWindow(win.id, d.ox + (e.clientX - d.startX), Math.max(0, d.oy + (e.clientY - d.startY)));
   }
   function onDragEnd() {
     dragRef.current = null;
     window.removeEventListener("mousemove", onDragMove);
     window.removeEventListener("mouseup", onDragEnd);
   }
+
+  function startResize(dir: Dir, e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (maximized) return;
+    focusWindow(win.id);
+    const start = { mx: e.clientX, my: e.clientY, x: win.x, y: win.y, w: win.width, h: win.height };
+
+    function onMove(ev: MouseEvent) {
+      const dx = ev.clientX - start.mx;
+      const dy = ev.clientY - start.my;
+      let { x, y, w, h } = start;
+      if (dir.includes("e")) w = Math.max(MIN_W, start.w + dx);
+      if (dir.includes("s")) h = Math.max(MIN_H, start.h + dy);
+      if (dir.includes("w")) {
+        w = Math.max(MIN_W, start.w - dx);
+        x = start.x + (start.w - w);
+      }
+      if (dir.includes("n")) {
+        h = Math.max(MIN_H, start.h - dy);
+        y = Math.max(0, start.y + (start.h - h));
+        h = start.h + (start.y - y);
+      }
+      resizeWindow(win.id, x, y, w, h);
+    }
+    function onUp() {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
+
+  const btn =
+    "w-5 h-5 rounded-[5px] border border-white/80 text-xs leading-none text-white hover:brightness-110 flex items-center justify-center";
 
   return (
     <motion.div
@@ -48,10 +105,12 @@ export default function Window({
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.15 }}
       onMouseDown={() => focusWindow(win.id)}
-      className={`absolute flex flex-col rounded-t-xl rounded-b-md overflow-hidden border-[3px] ${
+      className={`absolute flex flex-col overflow-hidden border-[3px] ${
+        maximized ? "rounded-none" : "rounded-t-xl rounded-b-md"
+      } ${
         isTop
-          ? "border-[#2a64d8] shadow-[0_16px_40px_-8px_rgba(0,30,90,0.55)]"
-          : "border-[#7da2e6] shadow-[0_8px_20px_-8px_rgba(0,30,90,0.4)]"
+          ? "t-border shadow-[0_16px_40px_-8px_rgba(0,0,0,0.5)]"
+          : "t-border-off shadow-[0_8px_20px_-8px_rgba(0,0,0,0.35)]"
       } bg-[#14161d]`}
       style={{
         left: win.x,
@@ -63,34 +122,51 @@ export default function Window({
     >
       <div
         onMouseDown={onDragStart}
-        className={`flex items-center justify-between px-2.5 py-1.5 cursor-move select-none ${
-          isTop
-            ? "bg-gradient-to-b from-[#5a9bff] via-[#2f74ea] to-[#2160d6]"
-            : "bg-gradient-to-b from-[#a9c4f2] to-[#86a7e4]"
+        onDoubleClick={() => toggleMaximize(win.id)}
+        className={`flex items-center justify-between px-2.5 py-1.5 select-none ${
+          maximized ? "cursor-default" : "cursor-move"
+        } ${
+          isTop ? "t-title" : "t-title-off"
         }`}
       >
         <span className="text-xs font-bold text-white flex items-center gap-2 [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
           <AppIcon id={win.appId} className="w-4 h-4 text-white" />
           <span>{meta.label}</span>
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" onDoubleClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => minimizeWindow(win.id)}
-            className="w-5 h-5 rounded-[5px] border border-white/80 bg-gradient-to-b from-[#6aa5ff] to-[#2a66e0] text-xs leading-none text-white hover:brightness-110"
+            className={`${btn} t-title`}
+            title="最小化"
           >
             _
           </button>
           <button
+            onClick={() => toggleMaximize(win.id)}
+            className={`${btn} t-title`}
+            title={maximized ? "還原" : "最大化"}
+          >
+            {maximized ? "❐" : "□"}
+          </button>
+          <button
             onClick={() => closeWindow(win.id)}
-            className="w-5 h-5 rounded-[5px] border border-white/80 bg-gradient-to-b from-[#ff9a7a] to-[#e0452a] text-xs leading-none text-white hover:brightness-110"
+            className={`${btn} bg-gradient-to-b from-[#ff9a7a] to-[#e0452a]`}
+            title="關閉"
           >
             ×
           </button>
         </div>
       </div>
-      <div className="flex-1 overflow-auto bg-[#14161d] text-[#d8dbe6]">
-        {children}
-      </div>
+      <div className="flex-1 overflow-auto bg-[#14161d] text-[#d8dbe6]">{children}</div>
+      {!maximized &&
+        HANDLES.map((h) => (
+          <div
+            key={h.dir}
+            onMouseDown={(e) => startResize(h.dir, e)}
+            className={`absolute z-10 ${h.cls}`}
+            style={{ cursor: h.cursor }}
+          />
+        ))}
     </motion.div>
   );
 }

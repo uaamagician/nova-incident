@@ -53,3 +53,24 @@ body {
 ::selection {
   background: rgba(61, 220, 151, 0.28);
 }
+
+.t-title { background: linear-gradient(to bottom, var(--win-top), var(--win-mid), var(--win-bot)); }
+.t-title-off { background: linear-gradient(to bottom, color-mix(in srgb, var(--win-soft) 80%, white), var(--win-soft)); }
+.t-border { border-color: var(--win-border); }
+.t-border-off { border-color: var(--win-soft); }
+.t-task { background: linear-gradient(to bottom, var(--task-top), var(--task-mid), var(--task-bot)); border-top: 2px solid var(--task-top); }
+.t-start { background: linear-gradient(to bottom, var(--start-top), color-mix(in srgb, var(--start-top) 70%, black)); }
+.t-taskbtn-on { background: color-mix(in srgb, var(--task-bot) 75%, black); border-color: color-mix(in srgb, var(--task-bot) 55%, black); }
+.t-taskbtn-off { background: color-mix(in srgb, var(--task-mid) 85%, white); border-color: var(--task-bot); }
+.t-clock { background: color-mix(in srgb, var(--task-mid) 80%, white); border-color: color-mix(in srgb, var(--task-bot) 60%, black); }
+.t-menu-head { background: linear-gradient(to bottom, var(--win-top), var(--win-bot)); }
+.t-menu-border { border-color: var(--win-border); }
+.t-accent-text { color: var(--win-bot); }
+
+@keyframes vins-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.vins-progress {
+  animation: vins-progress 0.4s ease-out forwards;
+}
