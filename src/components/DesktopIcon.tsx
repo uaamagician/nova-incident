@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import { AppId, APP_META } from "@/lib/types";
+import { useDesktopStore } from "@/lib/store";
+import { ICON_SIZES } from "@/lib/prefs";
 import AppTile from "./AppTile";
 
 const DRAG_THRESHOLD = 4;
@@ -20,6 +22,8 @@ export default function DesktopIcon({
   onMove: (id: AppId, x: number, y: number) => void;
 }) {
   const meta = APP_META[appId];
+  const iconSize = useDesktopStore((s) => s.prefs.iconSize);
+  const px = ICON_SIZES.find((s) => s.id === iconSize)?.px ?? 48;
   const drag = useRef<{
     startX: number;
     startY: number;
@@ -60,7 +64,7 @@ export default function DesktopIcon({
       onDoubleClick={() => onOpen(appId)}
       className="absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
     >
-      <AppTile id={appId} size={56} />
+      <AppTile id={appId} size={px} />
       <span className="text-xs text-white text-center px-1.5 py-0.5 rounded [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {meta.label}
       </span>

@@ -1,10 +1,12 @@
 export type WallpaperId = "bliss" | "sunset" | "night" | "sakura" | "custom";
 export type ThemeId = "blue" | "green" | "pink" | "purple" | "orange" | "graphite";
+export type IconSizeId = "sm" | "md" | "lg";
 
 export interface Prefs {
   wallpaper: WallpaperId;
   customWallpaper: string | null;
   theme: ThemeId;
+  iconSize: IconSizeId;
   browserHome: string;
   browserDark: boolean;
   showBookmarks: boolean;
@@ -14,10 +16,17 @@ export const DEFAULT_PREFS: Prefs = {
   wallpaper: "bliss",
   customWallpaper: null,
   theme: "blue",
+  iconSize: "sm",
   browserHome: "wave://home",
   browserDark: false,
   showBookmarks: true,
 };
+
+export const ICON_SIZES: { id: IconSizeId; label: string; px: number }[] = [
+  { id: "sm", label: "小", px: 40 },
+  { id: "md", label: "中", px: 48 },
+  { id: "lg", label: "大", px: 56 },
+];
 
 export const WALLPAPERS: { id: WallpaperId; label: string }[] = [
   { id: "bliss", label: "晴空草坡" },

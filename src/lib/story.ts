@@ -453,29 +453,6 @@ export const MAILS: Mail[] = [
     ],
   },
   {
-    id: "g5",
-    tag: "學業",
-    from: "資訊安全概論 - 助教",
-    address: "ta@campus.edu",
-    subject: "關於你交的作業與另一份作業的相似度",
-    when: (g) => g.flags.gig_cheat === true,
-    body: "系統比對作業時,發現你交的作業和另一位同學的內容高度相似,連一些寫作習慣都一樣。\n\n我想先聽聽你的說法,再決定怎麼處理。",
-    replyOptions: [
-      {
-        id: "confess",
-        label: "老實說明狀況,並接受處理。",
-        response: "謝謝你願意說實話。這次會依規定扣分,但不會往上報。以後別再這樣了。",
-        effect: { risk: -5, flags: ["cheat_confess"] },
-      },
-      {
-        id: "deny",
-        label: "那是巧合,我不知道。",
-        response: "......好,我會把比對報告留存。",
-        effect: { risk: 8, flags: ["cheat_deny"] },
-      },
-    ],
-  },
-  {
     id: "g6",
     tag: "道德",
     from: "匿名",

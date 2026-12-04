@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { DEFAULT_GAME_STATE } from "@/lib/types";
-import { THEMES, ThemeId, WALLPAPERS, WallpaperId, imageToDataUrl } from "@/lib/prefs";
+import { ICON_SIZES, IconSizeId, THEMES, ThemeId, WALLPAPERS, WallpaperId, imageToDataUrl } from "@/lib/prefs";
 import { endingReached } from "@/lib/story";
 import {
   SLOT_COUNT,
@@ -278,6 +278,24 @@ export default function SettingsApp() {
             >
               <span className="w-3.5 h-3.5 rounded-full" style={{ background: THEMES[id].swatch }} />
               {THEMES[id].label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={card}>
+        <div className="font-bold mb-2">桌面圖示大小</div>
+        <div className="flex gap-1.5">
+          {ICON_SIZES.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => setPrefs({ iconSize: s.id as IconSizeId })}
+              className={`flex-1 flex flex-col items-center gap-1 rounded-md border-2 py-2 ${prefs.iconSize === s.id ? "border-[var(--accent)] bg-[#f4f8ff]" : "border-[#dbe6fb] hover:bg-[#f4f8ff]"}`}
+            >
+              <span
+                className="rounded-[22%] bg-gradient-to-b from-[#5a9bff] to-[#2f74ea]"
+                style={{ width: s.px * 0.6, height: s.px * 0.6 }}
+              />
+              {s.label}
             </button>
           ))}
         </div>

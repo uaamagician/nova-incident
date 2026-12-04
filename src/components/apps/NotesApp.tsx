@@ -47,7 +47,7 @@ export default function NotesApp() {
     { group: "道德", label: "決定要不要通知北灣小舖的店長", done: f("path_report") || f("path_greed") || f("path_cautious") },
     { group: "道德", label: "走完一條結局路線(A / B / C)", done: ending !== null },
     { group: "學業", label: "案源:累積 3 件審查或教學案件(Aegis Lab 面試資格)", done: f("corp_applied") },
-    { group: "道德", label: "案源:有些委託的來歷說不清楚,想清楚再決定接不接", done: ["gig_homework", "gig_stalk", "gig_reviewfarm"].some((k) => f(k)) },
+    { group: "道德", label: "案源:有些委託要先在終端機動手才能交付,想清楚再決定接不接", done: ["gig_stalk", "gig_reviewfarm"].some((k) => f(k)) },
     { group: "調查", label: "到 Wave 商店安裝防毒軟體「小盾防護」", done: game.unlockedApps.includes("antivirus") },
     ...(f("dl_zip")
       ? [

@@ -74,7 +74,7 @@ SELECT name, price FROM products WHERE name LIKE '%桌%';`,
       "程式如果先寫好一段查詢的樣板,再把使用者輸入的字直接接在中間,資料庫就分不出哪一段是設計者寫的指令、哪一段是使用者給的資料。",
       "這個設計缺陷叫 SQL 注入,多年來一直在各種漏洞排行榜上。遊戲裡的練習靶場和北灣小舖,是刻意用這種寫法做的沙盒。",
     ],
-    unlock: (g) => f(g, "rangePracticeBypassed") || seen(g, "wave://course/w5"),
+    unlock: (g) => f(g, "rangePracticeBypassed") || f(g, "pulseLeaked") || f(g, "reviewLeaked") || seen(g, "wave://course/w5"),
     hint: "完成靶場練習,或讀課程平台第 5 週講義。",
   },
   {
@@ -90,7 +90,13 @@ SELECT name, price FROM products WHERE name LIKE '%桌%';`,
       "密碼雜湊加鹽:萬一資料外洩,攻擊者拿到的也不是明文密碼。",
       "日誌與監控:異常的查詢與大量失敗登入要能被發現。遊戲裡的風險值就是這個概念。",
     ],
-    unlock: (g) => f(g, "lib_quote_tried") || seen(g, "wave://course/w6") || f(g, "gig_review") || f(g, "northbayLeaked"),
+    unlock: (g) =>
+      f(g, "lib_quote_tried") ||
+      seen(g, "wave://course/w6") ||
+      f(g, "gig_review") ||
+      f(g, "northbayLeaked") ||
+      f(g, "pulseLeaked") ||
+      f(g, "reviewLeaked"),
     hint: "在圖書館查詢裡輸入帶單引號的關鍵字,或讀課程第 6 週講義、完成程式碼審查案。",
   },
   {
