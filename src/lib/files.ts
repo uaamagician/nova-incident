@@ -44,7 +44,7 @@ export const FILES: FileItem[] = [
   },
   {
     name: "轉帳明細.txt", kind: "txt", folder: "文件", size: "1 KB",
-    when: (g) => g.flags.northbayLeaked === true,
+    when: (g) => g.flags.proof_delivered === true,
     content: (g) =>
       `北灣小舖 · 委託款 NT$3,000\n匯款方式:加密貨幣轉帳,無法追溯本名。\n${g.flags.took_second_job ? "票券轉售站 · 訂金 NT$4,500\n" : ""}${g.flags.infected ? "異常扣款 -NT$500(帳號遭盜用)\n" : ""}\n你把這筆錢花在哪裡,跟這筆錢是怎麼來的,可能一樣重要。`,
   },

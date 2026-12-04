@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { writeAutosave } from "@/lib/saves";
 import AppIcon from "./AppIcon";
+import AppTile from "./AppTile";
 import { avActive } from "@/lib/security";
 import { TRACKS, useMusic } from "@/lib/music";
 
@@ -89,7 +90,7 @@ export default function Taskbar() {
                 }}
                 className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-xs text-[#1d2b4d] hover:bg-[var(--accent)] hover:text-white"
               >
-                <AppIcon id={id} className="w-4 h-4" />
+                <AppTile id={id} size={22} />
                 {APP_META[id].label}
               </button>
             ))}

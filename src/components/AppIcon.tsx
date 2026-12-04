@@ -122,9 +122,9 @@ const PATHS: Record<AppId, React.ReactNode> = {
   ),
 };
 
-export default function AppIcon({ id, className }: { id: AppId; className?: string }) {
+export default function AppIcon({ id, className, style }: { id: AppId; className?: string; style?: React.CSSProperties }) {
   return (
-    <svg {...BASE} className={className} aria-hidden>
+    <svg {...BASE} className={className} style={style} aria-hidden>
       {PATHS[id]}
     </svg>
   );
