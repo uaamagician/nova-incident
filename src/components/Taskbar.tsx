@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import AppIcon from "./AppIcon";
 import { avActive } from "@/lib/security";
 
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store"];
-const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "viewer", "archive", "antivirus", "music", "store", "trash", "settings"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs"];
+const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "gigs", "viewer", "archive", "antivirus", "music", "store", "trash", "settings"];
 
 export default function Taskbar() {
   const windows = useDesktopStore((s) => s.windows);

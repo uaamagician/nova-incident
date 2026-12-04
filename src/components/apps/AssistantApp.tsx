@@ -27,6 +27,8 @@ function fallbackReply(text: string, g: { risk: number; money: number; flags: Re
       return "北灣小舖的搜尋是把關鍵字拼進 LIKE '%關鍵字%'。用 ' 跳出來,接 UNION SELECT 兩個欄位 FROM 另一張表,最後用 -- 註解掉結尾。管理備註表叫 admin_notes,欄位叫 note。完整寫法:x' UNION SELECT note, 0 FROM admin_notes --";
     return "這類問題的根源是「把使用者輸入直接拼進查詢」。真正的修法是參數化查詢,把輸入只當成資料,不當成指令。";
   }
+  if (/接案|賺錢|案子|工作|講義|課程/.test(text))
+    return "桌面上的「接案平台」有正規的資安小案子(程式碼審查、日誌判讀、釣魚辨識、漏洞通報),也有賺得快但風險高的灰色案子。講義在瀏覽器首頁的「課程平台」。完成 3 件正規案子,還有企業面試的機會。";
   if (/商店|軟體|下載|安裝/.test(text)) return "桌面上有「Wave 商店」。圖片檢視器、壓縮檔工具、防毒軟體、音樂都在裡面,多數免費。";
   if (/壓縮|zip|密碼/.test(text)) return "工具包.zip 的密碼不在信裡。想想看,中間人說那是「你自己拍的夜景」,細節都在照片的詳細資料裡。需要先在商店裝好「喵看圖」跟「拉鍊精靈」。";
   if (/病毒|防毒|附件|釣魚|中毒/.test(text)) {

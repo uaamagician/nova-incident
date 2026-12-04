@@ -23,6 +23,7 @@ const ALL_ICON_ORDER: AppId[] = [
   "wallet",
   "settings",
   "store",
+  "gigs",
   "viewer",
   "archive",
   "antivirus",
@@ -31,7 +32,7 @@ const ALL_ICON_ORDER: AppId[] = [
 
 // These never needed a story trigger — always show them regardless of what
 // an older save's unlockedApps array happened to contain at the time.
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs"];
 
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;

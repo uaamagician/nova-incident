@@ -13,6 +13,7 @@ import ViewerApp from "./apps/ViewerApp";
 import ArchiveApp from "./apps/ArchiveApp";
 import AntivirusApp from "./apps/AntivirusApp";
 import MusicApp from "./apps/MusicApp";
+import GigsApp from "./apps/GigsApp";
 
 export default function AppRenderer({ appId }: { appId: AppId }) {
   switch (appId) {
@@ -44,6 +45,8 @@ export default function AppRenderer({ appId }: { appId: AppId }) {
       return <AntivirusApp />;
     case "music":
       return <MusicApp />;
+    case "gigs":
+      return <GigsApp />;
     default:
       return null;
   }

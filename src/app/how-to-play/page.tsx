@@ -16,6 +16,7 @@ const APPS: { id: AppId; name: string; desc: string }[] = [
   { id: "archive", name: "拉鍊精靈", desc: "開 .zip 壓縮檔、輸入密碼解壓縮。解開之前,先看看裡面有什麼。" },
   { id: "antivirus", name: "小盾防護", desc: "即時攔截惡意附件、全機掃描、隔離危險檔案。被入侵時,這是你的急救箱。" },
   { id: "music", name: "Lofi 小站", desc: "聽完一首歌,風險值會下降一點點。" },
+  { id: "gigs", name: "接案平台", desc: "接正規的資安小案子賺錢:程式碼審查、日誌判讀、釣魚辨識、漏洞通報。也有一些灰色的案子,賺得快,風險也高。" },
   { id: "settings", name: "設定", desc: "存檔、讀檔、匯出/匯入存檔檔案,或重新開始遊戲。遊戲也會自動存檔。" },
 ];
 

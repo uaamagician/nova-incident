@@ -42,6 +42,8 @@ export default function NotesApp() {
     { group: "調查", label: "處理校園資訊中心的異常流量通知", done: f("it_warned_heeded") || f("it_warned_ignored") },
     { group: "道德", label: "決定要不要通知北灣小舖的店長", done: f("path_report") || f("path_greed") || f("path_cautious") },
     { group: "道德", label: "走完一條結局路線(A / B / C)", done: ending !== null },
+    { group: "學業", label: "接案平台:完成 3 件正規案子(Aegis Lab 面試資格)", done: f("corp_applied") },
+    { group: "道德", label: "面對灰色案子:決定接不接", done: ["gig_homework", "gig_stalk", "gig_reviewfarm"].some((k) => f(k)) },
     { group: "調查", label: "到 Wave 商店安裝防毒軟體「小盾防護」", done: game.unlockedApps.includes("antivirus") },
     ...(f("dl_zip")
       ? [

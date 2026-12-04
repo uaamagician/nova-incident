@@ -100,6 +100,13 @@ const PATHS: Record<AppId, React.ReactNode> = {
       <path d="M8.8 12.2l2.2 2.2 4.2-4.4" />
     </>
   ),
+  gigs: (
+    <>
+      <rect x="3.5" y="8" width="17" height="11.5" rx="1.8" />
+      <path d="M9 8V6.2A1.2 1.2 0 0110.2 5h3.6A1.2 1.2 0 0115 6.2V8" />
+      <path d="M3.5 13h17" />
+    </>
+  ),
   music: (
     <>
       <path d="M9 17.5V6.5l9-2v11" />
