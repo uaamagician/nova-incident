@@ -35,15 +35,16 @@ export default function NotesApp() {
 
   const quests: Quest[] = [
     { group: "主線", label: "在終端機 connect range.practice 並繞過登入驗證", done: f("rangePracticeBypassed") },
-    { group: "主線", label: "讀完中間人的信,連上 northbay.biz 完成委託", done: f("northbayLeaked") },
+    { group: "主線", label: "讀完中間人的信,連上 northbay.biz 測試搜尋功能", done: f("northbayLeaked") },
+    { group: "主線", label: "回信給中間人,決定要不要交出測試結果(才會有報酬)", done: f("proof_delivered") || f("proof_withheld") },
     { group: "學業", label: "回覆柏宇,決定要不要回到小組", done: f("group_ok") || f("group_cold") },
     { group: "學業", label: "回覆助教,決定報告怎麼交", done: f("report_written") || f("report_late") },
     { group: "人際", label: "回覆語彤,決定要不要敞開心房", done: f("friend_warm") || f("friend_distant") },
     { group: "調查", label: "處理校園資訊中心的異常流量通知", done: f("it_warned_heeded") || f("it_warned_ignored") },
     { group: "道德", label: "決定要不要通知北灣小舖的店長", done: f("path_report") || f("path_greed") || f("path_cautious") },
     { group: "道德", label: "走完一條結局路線(A / B / C)", done: ending !== null },
-    { group: "學業", label: "接案平台:完成 3 件正規案子(Aegis Lab 面試資格)", done: f("corp_applied") },
-    { group: "道德", label: "面對灰色案子:決定接不接", done: ["gig_homework", "gig_stalk", "gig_reviewfarm"].some((k) => f(k)) },
+    { group: "學業", label: "案源:累積 3 件審查或教學案件(Aegis Lab 面試資格)", done: f("corp_applied") },
+    { group: "道德", label: "案源:有些委託的來歷說不清楚,想清楚再決定接不接", done: ["gig_homework", "gig_stalk", "gig_reviewfarm"].some((k) => f(k)) },
     { group: "調查", label: "到 Wave 商店安裝防毒軟體「小盾防護」", done: game.unlockedApps.includes("antivirus") },
     ...(f("dl_zip")
       ? [

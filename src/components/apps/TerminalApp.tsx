@@ -77,8 +77,6 @@ export default function TerminalApp() {
   const money = useDesktopStore((s) => s.game.money);
   const flags = useDesktopStore((s) => s.game.flags);
   const readMail = useDesktopStore((s) => s.game.readMail);
-  const transactions = useDesktopStore((s) => s.game.transactions);
-  const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -161,24 +159,13 @@ export default function TerminalApp() {
       setSearchFails(0);
       if (!flags.northbayLeaked) {
         patchGame({
-          risk: Math.min(100, risk + 10),
-          money: money + 3000,
+          risk: Math.min(100, risk + 6),
           flags: { ...flags, northbayLeaked: true },
-          unlockedApps: unlockedApps.includes("wallet") ? unlockedApps : [...unlockedApps, "wallet"],
-          transactions: [
-            ...transactions,
-            {
-              label: "北灣小舖 · 委託款",
-              detail: "透過中間人收到的匿名轉帳,用來測試 northbay.biz 的搜尋功能是否安全。",
-              amount: 3000,
-              at: new Date().getTime(),
-            },
-          ],
         });
         print(
-          "[系統] 搜尋結果裡混進了一筆不屬於商品列表的資料。",
-          "[匯款通知] 收到一筆轉帳:NT$3,000。",
-          "[系統] 桌面新增「錢包」應用程式。"
+          "[系統] 搜尋結果裡混進了一筆不屬於商品列表的資料——這就是「搜尋功能有漏洞」的證據。",
+          "[系統] 錢不是從資料庫裡來的:委託人要的是「測試結果」。把結果交給中間人才會付款,去信箱看看。",
+          "[提醒] 這次連線已經留在對方的存取紀錄裡了(風險 +6)。"
         );
       }
     } else {

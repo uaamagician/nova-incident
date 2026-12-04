@@ -3,11 +3,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
-import { DEFAULT_GAME_STATE } from "@/lib/types";
-import { THEMES } from "@/lib/prefs";
-import Wallpaper from "./Wallpaper";
 
-export type Stage = "boot" | "lock" | "intro" | "play";
+export type Stage = "boot" | "intro" | "play";
 
 const TIPS = [
   "小提示:左下角的 VINS_OS 按鈕可以開啟應用程式選單。",
@@ -27,10 +24,12 @@ const INTRO = [
 ];
 
 export default function StartFlow({ stage, setStage }: { stage: Stage; setStage: (s: Stage) => void }) {
+  const game = useDesktopStore((s) => s.game);
+  // 全新存檔才播序章;有進度的存檔開機完直接進桌面
+  const fresh = Object.keys(game.flags).length === 0 && game.readMail.length === 0 && game.chapter <= 1;
   return (
     <AnimatePresence>
-      {stage === "boot" && <Boot key="boot" onDone={() => setStage("lock")} />}
-      {stage === "lock" && <Lock key="lock" onEnter={() => setStage("play")} onNew={() => setStage("intro")} />}
+      {stage === "boot" && <Boot key="boot" onDone={() => setStage(fresh ? "intro" : "play")} />}
       {stage === "intro" && <Intro key="intro" onDone={() => setStage("play")} />}
     </AnimatePresence>
   );
@@ -100,102 +99,6 @@ function Boot({ onDone }: { onDone: () => void }) {
         <div className="mt-2 text-center text-xs text-white/80 h-4">{step}…</div>
       </div>
       <div className="absolute bottom-10 text-xs text-white/70">{TIPS[tipIdx]}</div>
-    </motion.div>
-  );
-}
-
-function Lock({ onEnter, onNew }: { onEnter: () => void; onNew: () => void }) {
-  const game = useDesktopStore((s) => s.game);
-  const setGame = useDesktopStore((s) => s.setGame);
-  const prefs = useDesktopStore((s) => s.prefs);
-  const [now, setNow] = useState(() => new Date());
-  const [confirm, setConfirm] = useState(false);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const hasProgress = Object.keys(game.flags).length > 0 || game.readMail.length > 0 || game.chapter > 1;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter") (hasProgress ? onEnter : onNew)();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [hasProgress, onEnter, onNew]);
-
-  function startNew() {
-    if (hasProgress && !confirm) {
-      setConfirm(true);
-      return;
-    }
-    setGame({ ...DEFAULT_GAME_STATE, updatedAt: new Date().getTime() });
-    onNew();
-  }
-
-  const time = now.toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
-  const date = now.toLocaleDateString("zh-TW", { month: "long", day: "numeric", weekday: "long" });
-
-  return (
-    <motion.div
-      className="fixed inset-0 z-[20000] text-white"
-      style={THEMES[prefs.theme].vars as React.CSSProperties}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.04 }}
-      transition={{ duration: 0.5 }}
-    >
-      <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} />
-      <div className="absolute inset-0 bg-[#0a1a3c]/35 backdrop-blur-md" />
-
-      <div className="relative h-full flex flex-col items-center">
-        <div className="mt-[9vh] text-center">
-          <div className="text-7xl font-light tabular-nums drop-shadow-lg">{time}</div>
-          <div className="mt-1 text-sm text-white/85">{date}</div>
-        </div>
-
-        <div className="flex-1 flex flex-col items-center justify-center gap-3">
-          <div className="w-24 h-24 rounded-full bg-gradient-to-b from-[#ffe0ec] to-[#ff9fc2] border-4 border-white/90 shadow-xl flex items-center justify-center text-5xl">
-            🧑‍💻
-          </div>
-          <div className="text-lg font-medium">學生</div>
-          <div className="text-xs text-white/75 h-4">
-            {hasProgress
-              ? `第 ${game.chapter} 章 · 風險 ${game.risk} · NT$${game.money.toLocaleString()}`
-              : "還沒有存檔,從這裡開始"}
-          </div>
-
-          <div className="mt-2 flex flex-col items-center gap-2">
-            {hasProgress ? (
-              <>
-                <button
-                  onClick={onEnter}
-                  className="px-9 py-2.5 rounded-full text-sm font-medium text-white bg-gradient-to-b from-[#6fd86a] to-[#2fa82b] border-2 border-white/80 shadow-lg hover:brightness-110"
-                >
-                  繼續遊戲
-                </button>
-                <button
-                  onClick={startNew}
-                  className={`text-xs underline underline-offset-4 ${confirm ? "text-[#ffd1d1]" : "text-white/70 hover:text-white"}`}
-                >
-                  {confirm ? "會覆蓋目前進度,再按一次確認" : "開始新遊戲"}
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={startNew}
-                className="px-9 py-2.5 rounded-full text-sm font-medium text-white bg-gradient-to-b from-[#6fd86a] to-[#2fa82b] border-2 border-white/80 shadow-lg hover:brightness-110"
-              >
-                開始遊戲
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="mb-6 text-[11px] text-white/60">按 Enter 也可以 · 本作品為虛構故事,所有操作只在遊戲內的沙盒進行</div>
-      </div>
     </motion.div>
   );
 }

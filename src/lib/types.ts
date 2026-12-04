@@ -1,4 +1,5 @@
 export type AppId =
+  | "knowledge"
   | "mail"
   | "browser"
   | "notes"
@@ -62,6 +63,7 @@ export const DEFAULT_GAME_STATE: GameState = {
 };
 
 export const APP_META: Record<AppId, { label: string; icon: string }> = {
+  knowledge: { label: "知識庫", icon: "📖" },
   mail: { label: "郵件", icon: "✉️" },
   browser: { label: "Wave 瀏覽器", icon: "🌐" },
   notes: { label: "備忘錄", icon: "📝" },
@@ -72,7 +74,7 @@ export const APP_META: Record<AppId, { label: string; icon: string }> = {
   wallet: { label: "錢包", icon: "💰" },
   settings: { label: "設定", icon: "⚙️" },
   store: { label: "Wave 商店", icon: "🛍️" },
-  gigs: { label: "接案平台", icon: "💼" },
+  gigs: { label: "案源", icon: "💼" },
   viewer: { label: "喵看圖", icon: "🖼️" },
   archive: { label: "拉鍊精靈", icon: "🗜️" },
   antivirus: { label: "小盾防護", icon: "🛡️" },

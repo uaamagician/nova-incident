@@ -129,6 +129,15 @@ export default function BrowserApp() {
   const page = PAGES[url];
   const site = siteOf(url);
 
+  // 讀過的頁面記成 seen:<url>,知識庫靠它解鎖對應的知識卡
+  useEffect(() => {
+    if (!PAGES[url]) return;
+    const g = useDesktopStore.getState();
+    const key = `seen:${url}`;
+    if (g.game.flags[key]) return;
+    g.patchGame({ flags: { ...g.game.flags, [key]: true } });
+  }, [url]);
+
   const c = dark
     ? { strip: "#1b1d23", tab: "#2a2d35", tabOn: "#33373f", bar: "#33373f", pill: "#23262d", page: "#1b1e25", text: "#d8dbe6", sub: "#8f95a6", line: "#2f333c", chip: "#2a2d35" }
     : { strip: "#dee1e6", tab: "#cfd3da", tabOn: "#ffffff", bar: "#ffffff", pill: "#eef1f6", page: "#ffffff", text: "#1f2937", sub: "#6b7280", line: "#e3e6ec", chip: "#eef1f6" };

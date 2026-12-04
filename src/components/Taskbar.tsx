@@ -3,12 +3,15 @@
 import { useDesktopStore } from "@/lib/store";
 import { APP_META, AppId } from "@/lib/types";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { writeAutosave } from "@/lib/saves";
 import AppIcon from "./AppIcon";
 import { avActive } from "@/lib/security";
 import { TRACKS, useMusic } from "@/lib/music";
 
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs"];
-const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "gigs", "viewer", "archive", "antivirus", "music", "store", "trash", "settings"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
+const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "gigs", "viewer", "archive", "antivirus", "music", "knowledge", "store", "trash", "settings"];
 
 export default function Taskbar() {
   const windows = useDesktopStore((s) => s.windows);
@@ -25,6 +28,17 @@ export default function Taskbar() {
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shuttingDown, setShuttingDown] = useState(false);
+  const router = useRouter();
+
+  function shutdown() {
+    setMenuOpen(false);
+    setShuttingDown(true);
+    const m = useMusic.getState();
+    if (m.playing) m.toggle();
+    writeAutosave(useDesktopStore.getState().game);
+    setTimeout(() => router.push("/"), 1600);
+  }
 
   useEffect(() => {
     const tick = () => {
@@ -42,6 +56,25 @@ export default function Taskbar() {
 
   return (
     <>
+      <AnimatePresence>
+        {shuttingDown && (
+          <motion.div
+            key="shutdown"
+            className="fixed inset-0 z-[30000] flex flex-col items-center justify-center bg-gradient-to-b from-[#1c3f8a] via-[#2f74ea] to-[#74b9f5] text-white"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="grid grid-cols-2 gap-1.5 mb-5 opacity-90">
+              {["#ff7da0", "#5fd35a", "#4aa8ff", "#ffc94d"].map((c) => (
+                <span key={c} className="w-9 h-9 rounded-lg border-2 border-white/80" style={{ background: c }} />
+              ))}
+            </div>
+            <div className="font-mono text-xl tracking-[0.25em]">VINS_OS</div>
+            <div className="mt-3 text-sm text-white/85">正在關機…進度已自動存檔</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {menuOpen && (
         <>
           <div className="fixed inset-0 z-[9998]" onClick={() => setMenuOpen(false)} />
@@ -64,6 +97,12 @@ export default function Taskbar() {
               <span>已讀信件 {readMail.length}</span>
               <span>NT${money.toLocaleString()}</span>
             </div>
+            <button
+              onClick={shutdown}
+              className="mt-1 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium text-white bg-gradient-to-b from-[#ff8a7a] to-[#d8453a] border border-[#b8352b] hover:brightness-110"
+            >
+              ⏻ 關機(回主選單)
+            </button>
           </div>
         </>
       )}

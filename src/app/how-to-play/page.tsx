@@ -16,7 +16,8 @@ const APPS: { id: AppId; name: string; desc: string }[] = [
   { id: "archive", name: "拉鍊精靈", desc: "開 .zip 壓縮檔、輸入密碼解壓縮。解開之前,先看看裡面有什麼。" },
   { id: "antivirus", name: "小盾防護", desc: "即時攔截惡意附件、全機掃描、隔離危險檔案。被入侵時,這是你的急救箱。" },
   { id: "music", name: "Lofi 小站", desc: "聽完一首歌,風險值會下降一點點。" },
-  { id: "gigs", name: "接案平台", desc: "接正規的資安小案子賺錢:程式碼審查、日誌判讀、釣魚辨識、漏洞通報。也有一些灰色的案子,賺得快,風險也高。" },
+  { id: "gigs", name: "案源", desc: "專案媒合平台:審查、教學、代辦、徵才四類委託。接案前先看清楚內容和委託人;右上角的色條會反映你目前的處境。" },
+  { id: "knowledge", name: "知識庫", desc: "讀講義、做案件、經歷事件會解鎖知識卡,桌面右側的便利貼顯示收集進度。內容和主選單的「先備知識」是同一套。" },
   { id: "settings", name: "設定", desc: "存檔、讀檔、匯出/匯入存檔檔案,或重新開始遊戲。遊戲也會自動存檔。" },
 ];
 
@@ -35,7 +36,7 @@ export default function HowToPlayPage() {
         </p>
 
         <div className="pl-4">
-          <div className="font-mono text-xs text-[#5a5f6e] mb-2">desktop · 8 apps</div>
+          <div className="font-mono text-xs text-[#5a5f6e] mb-2">desktop · 16 apps</div>
           <div className="flex flex-col divide-y divide-[#1a1d26] border-t border-b border-[#1a1d26]">
             {APPS.map((a) => (
               <div key={a.id} className="flex items-center gap-4 py-3">

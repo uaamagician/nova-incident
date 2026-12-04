@@ -9,6 +9,7 @@ const DEFAULT_SIZE: Partial<Record<AppId, { width: number; height: number }>> = 
   music: { width: 880, height: 540 },
   store: { width: 720, height: 500 },
   gigs: { width: 660, height: 500 },
+  knowledge: { width: 720, height: 500 },
   folder: { width: 640, height: 440 },
   mail: { width: 700, height: 460 },
 };

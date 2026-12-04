@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { GIGS, gigDoneFlag, legitDone, type Gig, type GigCategory, type QuizGig } from "@/lib/gigs";
+import RiskMeter from "../RiskMeter";
 
-const CHIPS: ("全部" | GigCategory)[] = ["全部", "正規", "灰色", "企業"];
+const CHIPS: ("全部" | GigCategory)[] = ["全部", "審查", "教學", "代辦", "徵才"];
 const CAT_STYLE: Record<GigCategory, string> = {
-  正規: "bg-[#d6f3df] text-[#1f7a42]",
-  灰色: "bg-[#ffe3b0] text-[#8a5a08]",
-  企業: "bg-[#d3e1ff] text-[#2a4fb0]",
+  審查: "bg-[#d3e1ff] text-[#2a4fb0]",
+  教學: "bg-[#e3dcff] text-[#5a3fb0]",
+  代辦: "bg-[#e6eaf2] text-[#4a5a85]",
+  徵才: "bg-[#d3f0f0] text-[#1f6f78]",
 };
 
 export default function GigsApp() {
@@ -40,16 +42,21 @@ export default function GigsApp() {
     });
     pushToast(
       money > 0 ? `完成「${g.title}」,收到 NT$${money.toLocaleString()}。` : `完成「${g.title}」。`,
-      g.category === "灰色" ? "warn" : "good"
+      "info"
     );
   }
 
   return (
     <div className="h-full flex flex-col bg-[#f3f7ff] text-[#1d2b4d] text-xs">
       <div className="flex items-center gap-3 px-4 py-2.5 bg-white border-b border-[#dbe6fb]">
-        <span className="font-bold text-sm text-[#2a4fb0]">接案平台</span>
-        <span className="text-[#6b7ba0]">已完成正規案件 {legitDone(game)} 件</span>
-        <span className="ml-auto text-[#6b7ba0]">餘額 NT${game.money.toLocaleString()} · 風險 {game.risk}</span>
+        <span className="font-bold text-sm text-[#2a4fb0]">案源</span>
+        <span className="text-[#6b7ba0]">專案媒合 · 已完成 {legitDone(game)} 件審查/教學</span>
+        <span className="ml-auto flex items-center gap-2.5 text-[#6b7ba0]">
+          <span title="目前處境">
+            <RiskMeter risk={game.risk} className="w-14" />
+          </span>
+          <span className="tabular-nums">NT${game.money.toLocaleString()}</span>
+        </span>
       </div>
 
       {gig ? (
@@ -109,9 +116,6 @@ export default function GigsApp() {
                   </div>
                   <div className="text-right shrink-0">
                     <div className="font-bold">{g.reward > 0 ? `NT$${g.reward.toLocaleString()}` : "—"}</div>
-                    <div className={g.risk > 0 ? "text-[#d6453a]" : "text-[#1f9a58]"}>
-                      {g.risk === 0 ? "風險 0" : `風險 ${g.risk > 0 ? "+" : ""}${g.risk}`}
-                    </div>
                   </div>
                   {isDone && <span className="text-[#47c97a] text-base">✓</span>}
                 </button>
@@ -155,8 +159,7 @@ function GigDetail({
         <div className="text-[#6b7ba0]">委託人:{gig.client}</div>
         <p className="leading-relaxed text-[#35466d]">{gig.desc}</p>
         <div className="text-[#6b7ba0]">
-          報酬 {gig.reward > 0 ? `NT$${gig.reward.toLocaleString()}` : "—"} · 風險 {gig.risk > 0 ? "+" : ""}
-          {gig.risk}
+          報酬 {gig.reward > 0 ? `NT$${gig.reward.toLocaleString()}` : "—"}
         </div>
       </div>
 
@@ -199,7 +202,7 @@ function GigDetail({
       ) : (
         <Quiz gig={gig} onPass={(full) => {
           const money = full ? gig.reward : Math.round(gig.reward * 0.6);
-          onFinish(gig, money, gig.risk, [], "完成資安相關的正規案件。");
+          onFinish(gig, money, gig.risk, [], "完成資安審查/教學類案件。");
           setResult(`通過!報酬 NT$${money.toLocaleString()}${full ? "(全對,滿額)" : "(部分答對,打六折)"}。`);
         }} />
       )}

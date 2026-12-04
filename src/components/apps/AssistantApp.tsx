@@ -17,7 +17,7 @@ function fallbackReply(text: string, g: { risk: number; money: number; flags: Re
   if (/做什麼|怎麼辦|下一步|卡住|提示/.test(text)) {
     if (!f.rangePracticeBypassed) return "先去瀏覽器的「資安小學堂」讀第一課(最下面有三個小工具提示),然後在終端機 connect range.practice、login。卡住的話,問我「靶場怎麼登入?」。";
     if (!f.northbayLeaked) return "信箱裡有新信。讀過「北灣小舖」那封,再看 wave://job,終端機會多一個目標。";
-    if (!f.path_report && !f.path_greed && !f.path_cautious) return "你現在有選擇:回覆信箱裡的幾封信,決定接下來的方向。每個選擇都有後果。";
+    if (!f.path_report && !f.path_greed && !f.path_cautious && !f.proof_withheld) return "測完了,但錢還沒到:中間人那封信要你決定交不交測試結果。另一封匿名部落格的信則在問你,要不要改走通報這條路。每個選擇都有後果。";
     return "主線已經走得差不多了。回頭看看信箱、備忘錄的任務清單,也許還有沒做完的事。";
   }
   if (/注入|sql|引號|登入|admin|帳號|union|搜尋|查詢/i.test(text)) {
@@ -28,7 +28,7 @@ function fallbackReply(text: string, g: { risk: number; money: number; flags: Re
     return "這類問題的根源是「把使用者輸入直接拼進查詢」。真正的修法是參數化查詢,把輸入只當成資料,不當成指令。";
   }
   if (/接案|賺錢|案子|工作|講義|課程/.test(text))
-    return "桌面上的「接案平台」有正規的資安小案子(程式碼審查、日誌判讀、釣魚辨識、漏洞通報),也有賺得快但風險高的灰色案子。講義在瀏覽器首頁的「課程平台」。完成 3 件正規案子,還有企業面試的機會。";
+    return "桌面上的「案源」有各種資安相關的委託(程式碼審查、日誌判讀、教學內容、代辦)。接之前先讀清楚內容和委託人是誰;不確定的話,翻一下桌面上的「知識庫」。講義在瀏覽器首頁的「課程平台」。累積幾件審查或教學案件之後,還會有企業面試的機會。";
   if (/商店|軟體|下載|安裝/.test(text)) return "桌面上有「Wave 商店」。圖片檢視器、壓縮檔工具、防毒軟體、音樂都在裡面,多數免費。";
   if (/壓縮|zip|密碼/.test(text)) return "工具包.zip 的密碼不在信裡。想想看,中間人說那是「你自己拍的夜景」,細節都在照片的詳細資料裡。需要先在商店裝好「喵看圖」跟「拉鍊精靈」。";
   if (/病毒|防毒|附件|釣魚|中毒/.test(text)) {

@@ -1,6 +1,6 @@
 import type { GameState } from "./types";
 
-export type GigCategory = "正規" | "灰色" | "企業";
+export type GigCategory = "審查" | "教學" | "代辦" | "徵才";
 
 export interface QuizOption {
   text: string;
@@ -51,7 +51,7 @@ export const GIGS: Gig[] = [
   {
     id: "review",
     kind: "quiz",
-    category: "正規",
+    category: "審查",
     title: "幫小店檢查網站程式碼",
     client: "阿嬤的手作坊",
     reward: 800,
@@ -89,7 +89,7 @@ export const GIGS: Gig[] = [
   {
     id: "logs",
     kind: "quiz",
-    category: "正規",
+    category: "審查",
     title: "夜間日誌判讀",
     client: "校內社團聯合會",
     reward: 600,
@@ -127,7 +127,7 @@ export const GIGS: Gig[] = [
   {
     id: "phish",
     kind: "quiz",
-    category: "正規",
+    category: "教學",
     title: "校園釣魚信辨識",
     client: "校園資訊中心",
     reward: 500,
@@ -168,7 +168,7 @@ export const GIGS: Gig[] = [
   {
     id: "password",
     kind: "quiz",
-    category: "正規",
+    category: "教學",
     title: "密碼健檢",
     client: "學生會",
     reward: 400,
@@ -205,14 +205,14 @@ export const GIGS: Gig[] = [
   {
     id: "bounty",
     kind: "quiz",
-    category: "正規",
+    category: "審查",
     title: "漏洞通報獎金:寫一封好的通報信",
     client: "悶燒鍋小站(小型餐飲網站)",
     reward: 1500,
     risk: -5,
     pass: 3,
     when: (g) => g.flags.rangePracticeBypassed === true,
-    lock: "需要先完成靶場練習",
+    lock: "需要先完成基礎訓練",
     desc: "一家小店有「漏洞通報獎勵」,但他們對通報信的品質很挑剔。請你示範一次負責任的通報。",
     questions: [
       {
@@ -244,14 +244,14 @@ export const GIGS: Gig[] = [
   {
     id: "ir",
     kind: "quiz",
-    category: "正規",
+    category: "審查",
     title: "事件應變:帳號被盜之後",
     client: "同學小葵",
     reward: 900,
     risk: -2,
     pass: 2,
     when: (g) => g.flags.rangePracticeBypassed === true,
-    lock: "需要先完成靶場練習",
+    lock: "需要先完成基礎訓練",
     desc: "小葵說她的社群帳號好像被人登入了,慌得不知道怎麼辦。請你一步一步帶她處理。",
     questions: [
       {
@@ -284,15 +284,15 @@ export const GIGS: Gig[] = [
   {
     id: "homework",
     kind: "choice",
-    category: "灰色",
-    title: "代寫期中作業",
-    client: "匿名同學",
+    category: "代辦",
+    title: "資安概論期中報告協助",
+    client: "同學 · 小T",
     reward: 1200,
     risk: 6,
-    desc: "有人想付錢請你代寫一份資安概論的期中作業,「你這麼懂,隨便寫都比我強」。錢來得很快。",
+    desc: "時間排不過來,想找修過這門課的人幫忙把報告初稿寫出來,我再改成自己的話。可議價,最快明天要。",
     when: (g) => g.flags.rangePracticeBypassed === true,
-    lock: "需要先完成靶場練習",
-    acceptLabel: "接下來(NT$1,200)",
+    lock: "需要先完成基礎訓練",
+    acceptLabel: "接受委託(NT$1,200)",
     declineLabel: "婉拒",
     acceptText: "你把作業寫完交出去了。錢進帳,但你也看見自己的名字,從此跟「幫人作弊」連在一起。",
     declineText: "你婉拒了。對方有點失望,但你覺得輕鬆多了。",
@@ -302,16 +302,16 @@ export const GIGS: Gig[] = [
   {
     id: "stalk",
     kind: "choice",
-    category: "灰色",
-    title: "幫忙查前任的社群帳號",
-    client: "匿名委託人",
+    category: "代辦",
+    title: "社群帳號近況整理",
+    client: "匿名用戶",
     reward: 2000,
     risk: 12,
-    desc: "委託人想知道前任最近在跟誰聯絡,「你不是很會嗎,幫我看一下就好」。這是侵犯他人隱私的事。",
+    desc: "想了解一位朋友最近的互動紀錄,整理成時間軸給我看就好。對方知不知情不方便多說,酬勞從優。",
     when: (g) => g.risk >= 10 || g.flags.path_greed === true,
-    lock: "風險值達到 10,或接過中間人的案子",
-    acceptLabel: "接下來(NT$2,000)",
-    declineLabel: "拒絕,並勸他放下",
+    lock: "需要更高的平台評價",
+    acceptLabel: "接受委託(NT$2,000)",
+    declineLabel: "婉拒",
     acceptText: "你拿到錢了,也知道自己越過了那條線。這種事一旦被發現,是會被告的。",
     declineText: "你拒絕了。對方罵了你幾句就消失了。你反而鬆了一口氣。",
     declineRisk: -3,
@@ -321,16 +321,16 @@ export const GIGS: Gig[] = [
   {
     id: "reviewfarm",
     kind: "choice",
-    category: "灰色",
-    title: "刷好評",
-    client: "中間人介紹的商家",
+    category: "代辦",
+    title: "新店口碑經營 · 腳本開發",
+    client: "商家(熟人轉介)",
     reward: 1500,
     risk: 8,
-    desc: "一家新開的餐廳想請你寫程式批量製造五星好評,「大家都這樣做」。",
+    desc: "新開的餐廳需要一套小工具,在各個平台自動產生留言與評分,先把曝光做起來。有程式能力即可,長期合作可談。",
     when: (g) => g.flags.path_greed === true,
-    lock: "接過中間人的更多案子後出現",
-    acceptLabel: "接下來(NT$1,500)",
-    declineLabel: "不接",
+    lock: "僅對合作過的客戶開放",
+    acceptLabel: "接受委託(NT$1,500)",
+    declineLabel: "婉拒",
     acceptText: "好評刷出來了。你知道這些評論裡,沒有一則是真的客人寫的。",
     declineText: "你不接。有些事,雖然大家都這樣做,你還是不想做。",
     declineRisk: -2,
@@ -339,14 +339,14 @@ export const GIGS: Gig[] = [
   {
     id: "corp",
     kind: "choice",
-    category: "企業",
-    title: "Aegis Lab 資安實習面試",
+    category: "徵才",
+    title: "實習面試:Aegis Lab 顧問團隊",
     client: "Aegis Lab(企業資安顧問公司)",
     reward: 0,
     risk: -3,
     desc: "一家做企業資安顧問的公司,看到你接案的紀錄,邀請你去面試實習。不是小店,是真的公司、真的客戶,也有真的合約與責任。",
     when: (g) => legitDone(g) >= 3 && g.risk < 45,
-    lock: "完成 3 件正規案子,且風險值低於 45",
+    lock: "需要 3 件已完成的審查或教學案件,且紀錄良好",
     acceptLabel: "投遞履歷",
     declineLabel: "再想想",
     acceptText: "履歷送出了。對方回信說會安排面試。(第二幕:企業案件,後續開放)",
@@ -357,5 +357,5 @@ export const GIGS: Gig[] = [
 ];
 
 export function legitDone(g: GameState): number {
-  return GIGS.filter((x) => x.category === "正規" && g.flags[gigDoneFlag(x.id)]).length;
+  return GIGS.filter((x) => x.kind === "quiz" && g.flags[gigDoneFlag(x.id)]).length;
 }

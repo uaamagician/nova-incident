@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const LINKS = [
+  { href: "/learn", label: "先備知識" },
   { href: "/story", label: "故事" },
   { href: "/how-to-play", label: "玩法說明" },
   { href: "/credits", label: "關於" },

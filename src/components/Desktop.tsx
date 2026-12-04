@@ -9,6 +9,7 @@ import Taskbar from "./Taskbar";
 import ToastHost from "./ToastHost";
 import StatusIsland from "./StatusIsland";
 import MusicEngine from "./MusicEngine";
+import KnowledgeNote from "./KnowledgeNote";
 import StartFlow, { type Stage } from "./StartFlow";
 import { useState } from "react";
 import Wallpaper from "./Wallpaper";
@@ -32,11 +33,12 @@ const ALL_ICON_ORDER: AppId[] = [
   "archive",
   "antivirus",
   "music",
+  "knowledge",
 ];
 
 // These never needed a story trigger — always show them regardless of what
 // an older save's unlockedApps array happened to contain at the time.
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
 
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
@@ -93,6 +95,7 @@ export default function Desktop() {
 
           <Taskbar />
           <StatusIsland />
+          <KnowledgeNote />
           <MusicEngine />
           <ToastHost />
         </>

@@ -22,6 +22,7 @@ const TILE: Record<AppId, string> = {
   archive: "from-[#ffe6a0] to-[#e8a526]",
   antivirus: "from-[#b9f0c8] to-[#2fb468]",
   music: "from-[#ffc2e6] to-[#e260b4]",
+  knowledge: "from-[#d9f2a6] to-[#7cc23a]",
 };
 
 export default function DesktopIcon({

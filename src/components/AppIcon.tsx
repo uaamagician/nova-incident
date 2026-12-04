@@ -10,6 +10,12 @@ const BASE = {
 };
 
 const PATHS: Record<AppId, React.ReactNode> = {
+  knowledge: (
+    <>
+      <path d="M4 5.5a1 1 0 011-1h5.5a1.5 1.5 0 011.5 1.5v13a1.5 1.5 0 00-1.5-1.5H4V5.5z" />
+      <path d="M20 5.5a1 1 0 00-1-1h-5.5A1.5 1.5 0 0012 6v13a1.5 1.5 0 011.5-1.5H20V5.5z" />
+    </>
+  ),
   mail: (
     <>
       <rect x="3" y="5.5" width="18" height="13" rx="1.5" />
