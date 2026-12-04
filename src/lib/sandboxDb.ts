@@ -29,6 +29,23 @@ async function loadDb(): Promise<Database> {
       ('兒童玩具組', 450),
       ('露營爐具', 1800);
 
+    CREATE TABLE books (
+      id INTEGER PRIMARY KEY,
+      title TEXT,
+      author TEXT
+    );
+    INSERT INTO books (title, author) VALUES
+      ('網路與資訊安全入門', '林雅婷'),
+      ('資料庫系統概論', '陳志宏'),
+      ('SQL 從零開始', '吳冠霖'),
+      ('網頁程式設計實戰', '王小明'),
+      ('安全軟體開發守則', '周品妤'),
+      ('密碼學的故事', '張以安'),
+      ('作業系統圖解', '李大維'),
+      ('數位時代的倫理學', '黃書瑋'),
+      ('Python 資料處理', '鄭雅文'),
+      ('校園貓咪觀察日記', '攝影社');
+
     CREATE TABLE admin_notes (
       id INTEGER PRIMARY KEY,
       note TEXT
@@ -111,4 +128,24 @@ export async function searchProducts(keyword: string): Promise<SearchResult> {
   const leaked = rows.some((r) => notes.has(r.name as string));
 
   return { query, rows, error, leaked };
+}
+
+export interface BookResult {
+  query: string;
+  rows: { title: string; author: string }[];
+}
+
+// The library catalogue is the "well written" counterpart to the practice
+// targets: the keyword is bound as a parameter, so it can only ever be data.
+export async function searchBooks(keyword: string): Promise<BookResult> {
+  const db = await getSandboxDb();
+  const stmt = db.prepare("SELECT title, author FROM books WHERE title LIKE ?");
+  stmt.bind([`%${keyword}%`]);
+  const rows: { title: string; author: string }[] = [];
+  while (stmt.step()) {
+    const r = stmt.getAsObject();
+    rows.push({ title: String(r.title), author: String(r.author) });
+  }
+  stmt.free();
+  return { query: "SELECT title, author FROM books WHERE title LIKE ?", rows };
 }

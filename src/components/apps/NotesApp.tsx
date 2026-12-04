@@ -11,6 +11,7 @@ interface Quest {
 }
 
 const GROUP_STYLE: Record<string, string> = {
+  新手: "bg-[#d3f5c9] text-[#2a7a1a]",
   主線: "bg-[#ffd8a8] text-[#8a4b08]",
   學業: "bg-[#c9e4ff] text-[#1c5a9a]",
   人際: "bg-[#ffd0e0] text-[#a02c5c]",
@@ -34,6 +35,8 @@ export default function NotesApp() {
   const f = (k: string) => flags[k] === true;
 
   const quests: Quest[] = [
+    { group: "新手", label: "終端機:connect school.library,搜尋一本書(第一次資料庫查詢)", done: f("lib_search") },
+    { group: "新手", label: "試試在關鍵字裡加一個單引號,看看圖書館系統怎麼反應", done: f("lib_quote_tried") },
     { group: "主線", label: "在終端機 connect range.practice 並繞過登入驗證", done: f("rangePracticeBypassed") },
     { group: "主線", label: "讀完中間人的信,連上 northbay.biz 測試搜尋功能", done: f("northbayLeaked") },
     { group: "主線", label: "回信給中間人,決定要不要交出測試結果(才會有報酬)", done: f("proof_delivered") || f("proof_withheld") },

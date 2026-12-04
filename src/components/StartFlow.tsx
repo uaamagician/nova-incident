@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
+import { hasProgress } from "@/lib/saves";
 
 export type Stage = "boot" | "intro" | "play";
 
@@ -26,7 +27,7 @@ const INTRO = [
 export default function StartFlow({ stage, setStage }: { stage: Stage; setStage: (s: Stage) => void }) {
   const game = useDesktopStore((s) => s.game);
   // 全新存檔才播序章;有進度的存檔開機完直接進桌面
-  const fresh = Object.keys(game.flags).length === 0 && game.readMail.length === 0 && game.chapter <= 1;
+  const fresh = !hasProgress(game);
   return (
     <AnimatePresence>
       {stage === "boot" && <Boot key="boot" onDone={() => setStage(fresh ? "intro" : "play")} />}

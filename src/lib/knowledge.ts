@@ -50,8 +50,8 @@ SELECT name, price FROM products WHERE price < 2000;
 
 -- 名稱裡含有「桌」的(% 代表任意字)
 SELECT name, price FROM products WHERE name LIKE '%桌%';`,
-    unlock: (g) => seen(g, "wave://blog/post1") || seen(g, "wave://course/w1"),
-    hint: "讀瀏覽器裡的部落格第一課,或課程平台第 1 週講義。",
+    unlock: (g) => f(g, "lib_search") || seen(g, "wave://blog/post1") || seen(g, "wave://course/w1"),
+    hint: "在終端機 connect school.library 搜尋一本書,或讀部落格第一課、課程第 1 週講義。",
   },
   {
     id: "trust",
@@ -90,8 +90,8 @@ SELECT name, price FROM products WHERE name LIKE '%桌%';`,
       "密碼雜湊加鹽:萬一資料外洩,攻擊者拿到的也不是明文密碼。",
       "日誌與監控:異常的查詢與大量失敗登入要能被發現。遊戲裡的風險值就是這個概念。",
     ],
-    unlock: (g) => seen(g, "wave://course/w6") || f(g, "gig_review") || f(g, "northbayLeaked"),
-    hint: "讀課程平台第 6 週講義,或完成一件程式碼審查案。",
+    unlock: (g) => f(g, "lib_quote_tried") || seen(g, "wave://course/w6") || f(g, "gig_review") || f(g, "northbayLeaked"),
+    hint: "在圖書館查詢裡輸入帶單引號的關鍵字,或讀課程第 6 週講義、完成程式碼審查案。",
   },
   {
     id: "logs",

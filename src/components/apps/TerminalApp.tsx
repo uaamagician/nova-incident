@@ -2,11 +2,12 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useDesktopStore } from "@/lib/store";
-import { attemptLogin, searchProducts } from "@/lib/sandboxDb";
+import { attemptLogin, searchBooks, searchProducts } from "@/lib/sandboxDb";
 
 type Mode = "idle" | "await-username" | "await-password";
-type Target = "range.practice" | "northbay.biz";
+type Target = "school.library" | "range.practice" | "northbay.biz";
 
+const LIB: Target = "school.library";
 const RANGE: Target = "range.practice";
 const JOB: Target = "northbay.biz";
 const CMD_INFO: { cmd: string; args?: string; desc: string }[] = [
@@ -17,7 +18,7 @@ const CMD_INFO: { cmd: string; args?: string; desc: string }[] = [
   { cmd: "login", desc: "登入練習靶場(需先連線)" },
   { cmd: "search", args: "<關鍵字>", desc: "在商品搜尋頁搜尋(需先連線)" },
 ];
-const TARGETS: Target[] = [RANGE, JOB];
+const TARGETS: Target[] = [LIB, RANGE, JOB];
 
 interface Suggestion {
   label: string;
@@ -47,13 +48,13 @@ function getSuggestions(input: string, readMail: string[]): Suggestion[] {
   const verb = input.slice(0, sp);
   const partial = input.slice(sp + 1).toLowerCase();
   if (verb === "connect") {
-    const known = TARGETS.filter((t) => t === RANGE || readMail.includes("m5"));
+    const known = TARGETS.filter((t) => t !== JOB || readMail.includes("m5"));
     return rank(known, (t) => t, partial)
       .filter((t) => t !== partial)
       .map((t) => ({
         label: t,
         fill: `connect ${t}`,
-        desc: t === RANGE ? "練習用的靶場" : "商品搜尋頁(委託目標)",
+        desc: t === LIB ? "圖書館館藏查詢(新手練習)" : t === RANGE ? "練習用的靶場" : "商品搜尋頁(委託目標)",
       }));
   }
   return [];
@@ -78,6 +79,7 @@ export default function TerminalApp() {
   const flags = useDesktopStore((s) => s.game.flags);
   const readMail = useDesktopStore((s) => s.game.readMail);
   const patchGame = useDesktopStore((s) => s.patchGame);
+  const pushToast = useDesktopStore((s) => s.pushToast);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -113,12 +115,12 @@ export default function TerminalApp() {
         print(
           "[提示] 密碼大概猜不到,但帳號欄位本身如果能讓判斷式變成「永遠成立」,後面的密碼檢查可能就不重要了。"
         );
-      } else if (fails === 4) {
+      } else if (fails === 3) {
         print(
           "[提示] 三個工具:單引號 ' 可以提前結束字串;OR 1=1 永遠成立;兩個減號 -- 會把後面全部變成註解。",
           "  帳號欄位自己組合看看,密碼隨便填。"
         );
-      } else if (fails >= 6 && fails % 2 === 0) {
+      } else if (fails >= 5) {
         print("[提示·答案] 帳號欄輸入:  ' OR 1=1 --   密碼隨便填。(記得中間的空格)");
       }
       return;
@@ -134,6 +136,44 @@ export default function TerminalApp() {
       print(
         "[AI 助手] 這次送出的帳密有點奇怪,靶場的驗證邏輯好像被繞過去了——這就是部落格文章一直在講的那種問題。"
       );
+    }
+  }
+
+  async function runLibrarySearch(keyword: string) {
+    if (!keyword) {
+      print("用法:search <書名關鍵字>,例如 search 資料庫");
+      return;
+    }
+    const res = await searchBooks(keyword);
+    print(`[館藏系統] 執行的查詢:${res.query}`, `[館藏系統] 參數(你輸入的字):'%${keyword}%'`);
+    if (res.rows.length === 0) {
+      print("[館藏系統] 沒有符合的書。");
+    } else {
+      for (const r of res.rows) print(`  《${r.title}》 ${r.author}`);
+    }
+    const hasQuote = /['"-]/.test(keyword);
+    const f = useDesktopStore.getState().game.flags;
+    const newFlags: Record<string, boolean> = { ...f };
+    let changed = false;
+    if (res.rows.length > 0 && !f.lib_search) {
+      newFlags.lib_search = true;
+      changed = true;
+      print(
+        "[AI 助手] 第一次資料庫查詢完成!你輸入的關鍵字被放進 LIKE '%…%' 裡,資料庫回傳符合的列。",
+        "[AI 助手] 想看看「不一樣的輸入」會怎樣嗎?試著在關鍵字裡加一個單引號,例如:search 資料庫'"
+      );
+    }
+    if (hasQuote && !f.lib_quote_tried) {
+      newFlags.lib_quote_tried = true;
+      changed = true;
+      print(
+        "[館藏系統] 你輸入的符號被當成「一般文字」處理了,查詢的結構完全沒有改變。",
+        "[AI 助手] 這就是「參數化查詢」:資料和指令是分開送出的。待會你會看到,不是每個系統都這樣寫——準備好了就 connect range.practice。"
+      );
+    }
+    if (changed) {
+      patchGame({ flags: newFlags });
+      pushToast("完成新手練習,知識庫新增了內容。", "good");
     }
   }
 
@@ -176,12 +216,12 @@ export default function TerminalApp() {
           "[提示] 這個搜尋是把關鍵字直接拼進這段查詢:",
           "  SELECT name, price FROM products WHERE name LIKE '%<關鍵字>%'"
         );
-      } else if (fails === 4) {
+      } else if (fails === 3) {
         print(
           "[提示] 用 ' 跳出字串,接 UNION SELECT <兩個欄位> FROM <另一張表>,最後用 -- 註解掉結尾。",
           "  管理用的備註表叫 admin_notes,裡面有個欄位叫 note;價格那欄可以隨便放個數字。"
         );
-      } else if (fails >= 6 && fails % 2 === 0) {
+      } else if (fails >= 5) {
         print("[提示·答案] search x' UNION SELECT note, 0 FROM admin_notes --");
       } else if (fails === 2) {
         print(
@@ -218,20 +258,26 @@ export default function TerminalApp() {
     if (verb === "help") {
       print(
         "可用指令:help, connect <目標>, login, search <關鍵字>, ls, status",
+        "新手建議:先 connect school.library,搜尋一本書。",
         "連線後可用的指令會不一樣,先用 connect 試試看。"
       );
     } else if (verb === "ls") {
-      if (target === RANGE) print(`${RANGE}  筆記.txt`);
+      if (target === LIB) print(`${LIB}  館藏.db(唯讀)`);
+      else if (target === RANGE) print(`${RANGE}  筆記.txt`);
       else if (target === JOB) print(`${JOB}  筆記.txt`);
       else print("練習靶場.txt  筆記.txt");
     } else if (verb === "status") {
       print(`目前章節:${chapter}　風險值:${risk}　金錢:NT$${money}`);
     } else if (verb === "connect") {
       const t = rest || "(未指定)";
-      if (t === RANGE) {
+      if (t === LIB) {
+        setTarget(LIB);
+        print(`正在連線到 ${t} ...`, "已連線。這是校園圖書館的館藏查詢,輸入 search <書名關鍵字>,例如 search 資料庫。");
+      } else if (t === RANGE) {
         setTarget(RANGE);
         setLoginFails(0);
         print(`正在連線到 ${t} ...`, "已連線。這是練習用的登入頁面,輸入 login 試試看。");
+        if (!flags.lib_search) print("[提示] 還沒碰過資料庫查詢?建議先 connect school.library 熟悉一下,再回來。");
       } else if (t === JOB && readMail.includes("m5")) {
         setTarget(JOB);
         setSearchFails(0);
@@ -247,8 +293,10 @@ export default function TerminalApp() {
         print("帳號:");
       }
     } else if (verb === "search") {
-      if (target !== JOB) {
-        print("尚未連線到商品搜尋頁面。先用 connect 連線到正確的目標。");
+      if (target === LIB) {
+        await runLibrarySearch(rest);
+      } else if (target !== JOB) {
+        print("尚未連線到可搜尋的目標。先用 connect 連線,例如 connect school.library。");
       } else {
         await runSearch(rest);
       }

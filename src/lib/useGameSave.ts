@@ -5,8 +5,8 @@ import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { useDesktopStore } from "./store";
-import { GameState } from "./types";
-import { normalize, readAutosave, writeAutosave } from "./saves";
+import { DEFAULT_GAME_STATE, GameState } from "./types";
+import { clearNewGameRequest, newGameRequested, normalize, readAutosave, writeAutosave } from "./saves";
 
 export function useGameSave() {
   const setUid = useDesktopStore((s) => s.setUid);
@@ -27,7 +27,10 @@ export function useGameSave() {
       setLoaded(true);
     };
 
-    const local = readAutosave();
+    // 主選單按了「開始新遊戲」:略過本機與雲端的舊存檔,從頭開始
+    const fresh = newGameRequested();
+    if (fresh) setGame({ ...DEFAULT_GAME_STATE, updatedAt: new Date().getTime() });
+    const local = fresh ? null : readAutosave();
     // if sign-in or the cloud read is slow/broken, still start from the local save
     const fallback = setTimeout(() => finish(local ? local.game : null), 6000);
 
@@ -46,7 +49,7 @@ export function useGameSave() {
       let cloud: GameState | null = null;
       try {
         const snap = await getDoc(doc(db, "gameStates", user.uid));
-        if (snap.exists()) cloud = normalize(snap.data() as Partial<GameState>);
+        if (snap.exists() && !fresh) cloud = normalize(snap.data() as Partial<GameState>);
       } catch (e) {
         console.error("cloud load failed", e);
       }
@@ -67,6 +70,7 @@ export function useGameSave() {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       writeAutosave(game);
+      clearNewGameRequest();
       if (uid) {
         setDoc(doc(db, "gameStates", uid), game).catch((e) => console.error("cloud save failed", e));
       }

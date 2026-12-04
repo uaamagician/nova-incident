@@ -35,6 +35,31 @@ export function normalize(raw: Partial<GameState>): GameState {
   return { ...DEFAULT_GAME_STATE, ...raw, flags: { ...(raw.flags ?? {}) } };
 }
 
+const NEW_KEY = "vins-os:newgame";
+export function requestNewGame() {
+  try {
+    localStorage.removeItem(AUTO_KEY);
+    localStorage.setItem(NEW_KEY, "1");
+  } catch {}
+}
+export function newGameRequested(): boolean {
+  try {
+    return localStorage.getItem(NEW_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function clearNewGameRequest() {
+  try {
+    localStorage.removeItem(NEW_KEY);
+  } catch {}
+}
+
+// 知識庫自己的標記(kn_*)不算「玩過」,否則一進遊戲就變成有進度
+export function hasProgress(g: GameState): boolean {
+  return Object.keys(g.flags).some((k) => !k.startsWith("kn_")) || g.readMail.length > 0 || g.chapter > 1;
+}
+
 export function readAutosave() {
   return read(AUTO_KEY);
 }

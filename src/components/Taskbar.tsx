@@ -38,7 +38,10 @@ export default function Taskbar() {
     const m = useMusic.getState();
     if (m.playing) m.toggle();
     writeAutosave(useDesktopStore.getState().game);
-    setTimeout(() => router.push("/"), 1600);
+    setTimeout(() => {
+      useDesktopStore.setState({ windows: [], loaded: false });
+      router.push("/");
+    }, 1600);
   }
 
   useEffect(() => {
