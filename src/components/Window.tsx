@@ -111,7 +111,7 @@ export default function Window({
         isTop
           ? "t-border shadow-[0_16px_40px_-8px_rgba(0,0,0,0.5)]"
           : "t-border-off shadow-[0_8px_20px_-8px_rgba(0,0,0,0.35)]"
-      } bg-[#14161d]`}
+      } bg-[#f3f7ff]`}
       style={{
         left: win.x,
         top: win.y,
@@ -157,7 +157,7 @@ export default function Window({
           </button>
         </div>
       </div>
-      <div className="flex-1 overflow-auto bg-[#14161d] text-[#d8dbe6]">{children}</div>
+      <div className="flex-1 overflow-auto bg-[#f3f7ff] text-[#1d2b4d]">{children}</div>
       {!maximized &&
         HANDLES.map((h) => (
           <div

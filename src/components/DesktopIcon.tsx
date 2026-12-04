@@ -16,6 +16,11 @@ const TILE: Record<AppId, string> = {
   trash: "from-[#d6e4ee] to-[#9fb6c8]",
   wallet: "from-[#a8f0c0] to-[#47c97a]",
   settings: "from-[#cfd8e6] to-[#8497b5]",
+  store: "from-[#ffc6a8] to-[#ff7a59]",
+  viewer: "from-[#b8e8ff] to-[#52b4ee]",
+  archive: "from-[#ffe6a0] to-[#e8a526]",
+  antivirus: "from-[#b9f0c8] to-[#2fb468]",
+  music: "from-[#ffc2e6] to-[#e260b4]",
 };
 
 export default function DesktopIcon({

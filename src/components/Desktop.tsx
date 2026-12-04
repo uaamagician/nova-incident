@@ -7,6 +7,7 @@ import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
 import DesktopWidget from "./DesktopWidget";
+import ToastHost from "./ToastHost";
 import Wallpaper from "./Wallpaper";
 import { THEMES } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
@@ -22,11 +23,16 @@ const ALL_ICON_ORDER: AppId[] = [
   "trash",
   "wallet",
   "settings",
+  "store",
+  "viewer",
+  "archive",
+  "antivirus",
+  "music",
 ];
 
 // These never needed a story trigger — always show them regardless of what
 // an older save's unlockedApps array happened to contain at the time.
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store"];
 
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
@@ -95,6 +101,7 @@ export default function Desktop() {
       </AnimatePresence>
 
       <Taskbar />
+      <ToastHost />
     </div>
   );
 }

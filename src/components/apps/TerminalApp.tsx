@@ -229,7 +229,7 @@ export default function TerminalApp() {
   }
 
   return (
-    <div className="flex flex-col h-full font-mono text-xs">
+    <div className="flex flex-col h-full font-mono text-xs bg-[#14161d] text-[#d8dbe6]">
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-0.5">
         {lines.map((l, i) => (
           <div key={i} className="whitespace-pre-wrap">

@@ -11,6 +11,11 @@ const APPS: { id: AppId; name: string; desc: string }[] = [
   { id: "folder", name: "資料夾", desc: "存檔案,也可以把東西丟進垃圾桶。" },
   { id: "trash", name: "垃圾桶", desc: "被刪掉的東西,可能藏著線索。" },
   { id: "wallet", name: "錢包", desc: "顯示你目前累積了多少錢。" },
+  { id: "store", name: "Wave 商店", desc: "下載軟體:圖片檢視器、壓縮檔工具、音樂都免費,防毒軟體要花錢。裝好之後會出現在桌面。" },
+  { id: "viewer", name: "喵看圖", desc: "看照片,「詳細資料」裡有時藏著線索。" },
+  { id: "archive", name: "拉鍊精靈", desc: "開 .zip 壓縮檔、輸入密碼解壓縮。解開之前,先看看裡面有什麼。" },
+  { id: "antivirus", name: "小盾防護", desc: "即時攔截惡意附件、全機掃描、隔離危險檔案。被入侵時,這是你的急救箱。" },
+  { id: "music", name: "Lofi 小站", desc: "聽完一首歌,風險值會下降一點點。" },
   { id: "settings", name: "設定", desc: "存檔、讀檔、匯出/匯入存檔檔案,或重新開始遊戲。遊戲也會自動存檔。" },
 ];
 

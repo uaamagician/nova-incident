@@ -73,6 +73,40 @@ const PATHS: Record<AppId, React.ReactNode> = {
       <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6" />
     </>
   ),
+  store: (
+    <>
+      <path d="M5.5 8.5h13l-1 11h-11l-1-11z" />
+      <path d="M9 8.5V7a3 3 0 016 0v1.5" />
+      <path d="M9.5 13.5c.6.8 1.4 1.2 2.5 1.2s1.9-.4 2.5-1.2" />
+    </>
+  ),
+  viewer: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 5 4" />
+    </>
+  ),
+  archive: (
+    <>
+      <rect x="4.5" y="4" width="15" height="16" rx="2" />
+      <path d="M12 4v3M12 9v1.5M12 12.5v1.5" />
+      <rect x="10" y="15" width="4" height="3" rx="0.8" />
+    </>
+  ),
+  antivirus: (
+    <>
+      <path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.2-7 9-4.2-1.8-7-4.8-7-9V6.1l7-2.6z" />
+      <path d="M8.8 12.2l2.2 2.2 4.2-4.4" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 17.5V6.5l9-2v11" />
+      <circle cx="6.8" cy="17.5" r="2.2" />
+      <circle cx="15.8" cy="15.5" r="2.2" />
+    </>
+  ),
 };
 
 export default function AppIcon({ id, className }: { id: AppId; className?: string }) {

@@ -16,9 +16,18 @@ export interface ReplyOption {
   effect?: ReplyEffect;
 }
 
+export interface Attachment {
+  name: string;
+  size: string;
+  flag: string; // set when the player downloads it
+  risky?: boolean; // blocked by real-time antivirus
+}
+
 export interface Mail {
   id: string;
   from: string;
+  address?: string;
+  attachment?: Attachment;
   subject: string;
   body: string;
   tag: MailTag;
@@ -36,7 +45,7 @@ export const MAILS: Mail[] = [
     tag: "系統",
     from: "系統通知",
     subject: "歡迎使用 VINS_OS",
-    body: "這是你的新電腦。桌面上的應用程式隨著故事進度會慢慢增加,現在先熟悉一下環境吧。\n\n小提示:左下角的 VINS_OS 按鈕可以開啟應用程式選單;右上角的小面板會顯示你的風險值與錢包。",
+    body: "這是你的新電腦。桌面上的應用程式隨著故事進度會慢慢增加,現在先熟悉一下環境吧。\n\n想要更多軟體的話,打開桌面上的「Wave 商店」,圖片檢視器、壓縮檔工具、防毒軟體都在那裡。\n\n小提示:左下角的 VINS_OS 按鈕可以開啟應用程式選單;右上角的小面板會顯示你的風險值與錢包。",
   },
   {
     id: "m2",
@@ -148,6 +157,57 @@ export const MAILS: Mail[] = [
     ],
   },
   {
+    id: "m8b",
+    tag: "委託",
+    from: "中間人",
+    address: "anon-7731@mailbox.example",
+    subject: "工具包(加密)",
+    when: (g) => g.flags.path_greed === true,
+    attachment: { name: "工具包.zip", size: "3.4 MB", flag: "dl_zip" },
+    body: "下個案子要用的東西都在附件裡,有加密。\n\n密碼你自己找得到:是你自己拍的夜景,細節都在照片裡。\n\n解壓縮需要「拉鍊精靈」,看照片需要「喵看圖」,兩個在 Wave 商店都免費。\n\n解開之後照手冊做就行。",
+  },
+  {
+    id: "m16",
+    tag: "調查",
+    from: "校園資訊中心 帳號組",
+    address: "service@campus-it.help",
+    subject: "【緊急】您的校園帳號將於 24 小時內停用",
+    when: (g) => g.risk >= 15,
+    attachment: { name: "帳號驗證.exe", size: "12 KB", flag: "dl_phish", risky: true },
+    body: "親愛的使用者:\n\n系統偵測到您的帳號有異常登入,將於 24 小時內停用。請立即下載附件「帳號驗證.exe」,輸入帳號密碼完成驗證。\n\n逾期未驗證,將無法使用校園網路與選課系統。\n\n校園資訊中心 帳號組",
+    replyOptions: [
+      {
+        id: "report",
+        label: "這看起來像釣魚信,轉寄給真正的資訊中心。",
+        response: "(你注意到寄件網域是 campus-it.help,不是學校的 campus.edu。轉寄出去之後,心裡踏實了一點。)",
+        effect: { risk: -2, flags: ["phish_reported"] },
+      },
+      {
+        id: "delete",
+        label: "(直接刪掉。)",
+        response: "(信被丟進垃圾郵件。寄件地址和平常看到的不一樣,你有點在意,但沒再多想。)",
+      },
+    ],
+  },
+  {
+    id: "m17",
+    tag: "調查",
+    from: "銀行通知",
+    address: "alert@bank.example",
+    subject: "【異常扣款通知】您的帳戶有一筆可疑交易",
+    when: (g) => g.flags.infected === true,
+    body: "您的帳戶於剛才出現一筆未經確認的小額扣款,金額 NT$500。\n\n同時偵測到登入來源與平常不同。若非本人操作,請立即修改密碼。\n\n如果電腦裡有防毒軟體,現在是掃描的好時機。",
+  },
+  {
+    id: "m18",
+    tag: "人際",
+    from: "謝語彤",
+    address: "yutong@campus.edu",
+    subject: "給你的歌單",
+    when: (g) => g.flags.friend_warm === true,
+    body: "那天吃飯之後我一直想,你好像很久沒好好放鬆了。\n\n我整理了幾首睡前會聽的歌,放進你電腦裡那個「Lofi 小站」的「朋友推薦」歌單了(沒裝的話,Wave 商店有)。\n\n聽完再繼續熬夜,我就不唸你了。",
+  },
+  {
     id: "m9",
     tag: "學業",
     from: "資訊安全概論 - 助教",
@@ -224,6 +284,7 @@ export const MAILS: Mail[] = [
     id: "m13",
     tag: "調查",
     from: "校園資訊中心",
+    address: "it@campus.edu",
     subject: "【通知】宿舍網路異常流量",
     when: (g) => g.risk >= 25,
     body: "各位同學好:\n\n本中心近日偵測到宿舍網段有異常連線行為,可能與同學的個人電腦或未授權的實驗有關。\n\n若您近期曾進行與資訊安全相關的實作練習,請確認僅在課程授權的環境中操作。校內網路不得用於未經許可的測試,違者將依校規處理。",

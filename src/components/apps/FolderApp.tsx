@@ -2,113 +2,27 @@
 
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
-import type { GameState } from "@/lib/types";
+import { FILES, type FileKind } from "@/lib/files";
+import { avActive, hasApp } from "@/lib/security";
 
-type Kind = "txt" | "doc" | "pdf" | "img" | "html";
-
-interface FileItem {
-  name: string;
-  kind: Kind;
-  folder: string;
-  size: string;
-  when?: (g: GameState) => boolean;
-  content: (g: GameState) => string;
-}
-
-const KIND_STYLE: Record<Kind, { bg: string; label: string }> = {
+const KIND_STYLE: Record<FileKind, { bg: string; label: string }> = {
   txt: { bg: "from-[#cfd8e6] to-[#8497b5]", label: "TXT" },
   doc: { bg: "from-[#8fd3ff] to-[#3f9bf0]", label: "DOC" },
   pdf: { bg: "from-[#ffb3a8] to-[#e0452a]", label: "PDF" },
   img: { bg: "from-[#c9f0d4] to-[#47c97a]", label: "IMG" },
   html: { bg: "from-[#ffe08a] to-[#f08a2e]", label: "WEB" },
+  zip: { bg: "from-[#ffe6a0] to-[#e8a526]", label: "ZIP" },
+  exe: { bg: "from-[#d7c9ff] to-[#7a55e0]", label: "EXE" },
+  csv: { bg: "from-[#b8f0e6] to-[#2bb8a0]", label: "CSV" },
 };
-
-const FILES: FileItem[] = [
-  {
-    name: "練習筆記.txt", kind: "txt", folder: "文件", size: "2 KB",
-    content: (g) =>
-      g.flags.rangePracticeBypassed
-        ? "靶場帳號:admin / guest\n密碼猜不到,但帳號欄位可以動手腳——真的繞過去了。\n\n[自己的備註] 原來問題不在密碼,在於系統怎麼拼那句查詢。"
-        : "靶場帳號:admin / guest\n密碼都猜不到,但帳號欄位好像有機會動手腳。再試試看。",
-  },
-  {
-    name: "報告草稿.docx", kind: "doc", folder: "文件", size: "18 KB",
-    content: (g) =>
-      `《常見網站漏洞分類》期中報告(草稿)\n\n一、輸入驗證不足……${g.flags.report_written ? "(已完成,附上觀察與修補建議)" : ""}\n二、[待補]\n三、資料外洩案例……\n\n——這部分本來是我負責的。`,
-  },
-  {
-    name: "課程大綱.pdf", kind: "pdf", folder: "文件", size: "240 KB",
-    content: () =>
-      "資訊安全概論 課程大綱\n\n第 1-3 週:資安基本概念與威脅模型\n第 4-6 週:網站常見漏洞(輸入驗證、權限控管)\n第 7 週:期中小組報告\n第 8-12 週:加密、身分驗證、事件應變\n第 13-15 週:負責任的漏洞通報與資安倫理\n\n注意:所有實作僅限課程授權環境。",
-  },
-  {
-    name: "小組分工.txt", kind: "txt", folder: "文件", size: "1 KB",
-    when: (g) => g.flags.group_ok === true,
-    content: () => "報告分工\n- 柏宇:資料外洩案例\n- 敏慧:格式整理、簡報\n- 我:輸入驗證不足\n\n每週三晚上十點線上討論。",
-  },
-  {
-    name: "通報信草稿.txt", kind: "txt", folder: "文件", size: "2 KB",
-    when: (g) => g.flags.path_report === true,
-    content: () =>
-      "寄給:北灣小舖店長\n\n您好,我在使用貴站搜尋功能時發現:搜尋欄位對輸入處理不完整,可能讓不該公開的資料被讀出。\n\n建議:改用參數化查詢,並檢查輸入內容。\n\n本信不附任何真實客戶資料。如需更多說明,我很樂意協助。",
-  },
-  {
-    name: "轉帳明細.txt", kind: "txt", folder: "文件", size: "1 KB",
-    when: (g) => g.flags.northbayLeaked === true,
-    content: (g) =>
-      `北灣小舖 · 委託款 NT$3,000\n匯款方式:加密貨幣轉帳,無法追溯本名。\n${g.flags.took_second_job ? "票券轉售站 · 訂金 NT$4,500\n" : ""}\n你把這筆錢花在哪裡,跟這筆錢是怎麼來的,可能一樣重要。`,
-  },
-  {
-    name: "日記.txt", kind: "txt", folder: "文件", size: "3 KB",
-    content: (g) =>
-      g.risk >= 55
-        ? "最近睡得很少。每次關上螢幕,都覺得自己好像做了不該做的事。\n但那些數字一直在增加,我停不下來。"
-        : g.risk >= 25
-        ? "好像有點上癮了。能做到別人做不到的事,感覺不壞。\n只是看到語彤傳來的訊息,有點不知道該怎麼回。"
-        : "這學期選了資安概論,老師說學這個要先學倫理。\n我還不太懂,但先把第一課讀完再說。",
-  },
-  {
-    name: "截圖.png", kind: "img", folder: "圖片", size: "420 KB",
-    content: () => "(終端機的截圖:一行行指令,最後一行寫著「登入成功」。)",
-  },
-  {
-    name: "宿舍窗外.jpg", kind: "img", folder: "圖片", size: "1.2 MB",
-    content: () => "(夜晚宿舍窗外的照片。對面大樓還亮著燈,不知道有沒有人跟你一樣沒睡。)",
-  },
-  {
-    name: "社團合照.jpg", kind: "img", folder: "圖片", size: "2.4 MB",
-    content: (g) =>
-      g.flags.friend_warm
-        ? "(社團聚餐的合照。你站在語彤旁邊,笑得很自然。)"
-        : "(社團聚餐的合照。你站在最邊邊,手機螢幕還亮著。)",
-  },
-  {
-    name: "部落格存檔.html", kind: "html", folder: "下載", size: "36 KB",
-    when: (g) => g.flags.rangePracticeBypassed === true,
-    content: () => "「過來人」的資安小學堂前三課存檔。\n\n你發現自己反覆回頭看同一段話:同一個發現,可以用在很不一樣的地方。",
-  },
-  {
-    name: "北灣小舖_委託.txt", kind: "txt", folder: "下載", size: "1 KB",
-    when: (g) => g.flags.took_job === true,
-    content: () => "委託人:匿名(透過中間人)\n目標:northbay.biz 搜尋功能\n酬勞:NT$3,000\n備註:別留真實聯絡方式。",
-  },
-  {
-    name: "校規節錄.pdf", kind: "pdf", folder: "下載", size: "98 KB",
-    when: (g) => g.risk >= 25 || g.flags.it_warned_heeded === true || g.flags.it_warned_ignored === true,
-    content: () => "校園資訊安全規範(節錄)\n\n第 7 條:未經授權,不得對校內外系統進行任何形式的測試。\n第 8 條:違反者依校規議處,情節重大者移送司法機關。",
-  },
-  {
-    name: "感謝信.txt", kind: "txt", folder: "下載", size: "1 KB",
-    when: (g) => g.flags.bounty_taken === true,
-    content: () => "謝謝你的來信,我們已修好那個洞。\n\n——北灣小舖 全體同仁",
-  },
-];
 
 const FOLDERS = ["文件", "圖片", "下載"];
 
 export default function FolderApp() {
   const game = useDesktopStore((s) => s.game);
   const patchGame = useDesktopStore((s) => s.patchGame);
+  const openApp = useDesktopStore((s) => s.openApp);
+  const pushToast = useDesktopStore((s) => s.pushToast);
   const [folder, setFolder] = useState("文件");
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -121,6 +35,35 @@ export default function FolderApp() {
   function moveToTrash(name: string) {
     patchGame({ trashItems: [...trash, name] });
     setSelected(null);
+  }
+
+  function runExe(name: string) {
+    const g = useDesktopStore.getState().game;
+    const flag = name === "帳號驗證.exe" ? "q_phish" : "q_helper";
+    if (avActive(g)) {
+      patchGame({ flags: { ...g.flags, [flag]: true } });
+      pushToast(`小盾防護攔截了 ${name},已移入隔離區。`, "warn");
+      setSelected(null);
+      return;
+    }
+    if (g.flags.infected) {
+      pushToast("程式沒有反應,但背景好像還有東西在跑。", "bad");
+      return;
+    }
+    const lost = Math.min(500, g.money);
+    patchGame({
+      flags: { ...g.flags, infected: true },
+      risk: Math.min(100, g.risk + 10),
+      money: g.money - lost,
+      transactions:
+        lost > 0
+          ? [
+              ...g.transactions,
+              { label: "異常扣款", detail: `執行 ${name} 之後,帳戶被盜刷。`, amount: -lost, at: new Date().getTime() },
+            ]
+          : g.transactions,
+    });
+    pushToast(`${name} 執行了,但看起來什麼都沒發生……電腦好像在背景偷偷做事。`, "bad");
   }
 
   function restoreAll() {
@@ -214,10 +157,43 @@ export default function FolderApp() {
                 丟進垃圾桶
               </button>
             </div>
+            <div className="flex flex-wrap gap-2">
+              {current.kind === "img" &&
+                (hasApp(game, "viewer") ? (
+                  <ActionBtn onClick={() => openApp("viewer", current.name)}>用喵看圖開啟</ActionBtn>
+                ) : (
+                  <ActionBtn onClick={() => openApp("store")}>需要「喵看圖」,去 Wave 商店下載</ActionBtn>
+                ))}
+              {current.kind === "zip" &&
+                (hasApp(game, "archive") ? (
+                  <ActionBtn onClick={() => openApp("archive", current.name)}>用拉鍊精靈開啟</ActionBtn>
+                ) : (
+                  <ActionBtn onClick={() => openApp("store")}>需要「拉鍊精靈」,去 Wave 商店下載</ActionBtn>
+                ))}
+              {current.kind === "exe" && (
+                <button
+                  onClick={() => runExe(current.name)}
+                  className="px-2.5 py-1 rounded-md border border-[#f0a79a] bg-gradient-to-b from-[#fff2ef] to-[#ffd9d2] text-[#b03a2c] hover:brightness-95"
+                >
+                  ⚠ 執行
+                </button>
+              )}
+            </div>
             <p className="whitespace-pre-wrap leading-relaxed text-[#35466d] overflow-y-auto">{current.content(game)}</p>
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function ActionBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-2.5 py-1 rounded-md border border-[#9db8ea] bg-gradient-to-b from-white to-[#e3ecfb] hover:brightness-95"
+    >
+      {children}
+    </button>
   );
 }

@@ -8,6 +8,11 @@ import FolderApp from "./apps/FolderApp";
 import TrashApp from "./apps/TrashApp";
 import WalletApp from "./apps/WalletApp";
 import SettingsApp from "./apps/SettingsApp";
+import StoreApp from "./apps/StoreApp";
+import ViewerApp from "./apps/ViewerApp";
+import ArchiveApp from "./apps/ArchiveApp";
+import AntivirusApp from "./apps/AntivirusApp";
+import MusicApp from "./apps/MusicApp";
 
 export default function AppRenderer({ appId }: { appId: AppId }) {
   switch (appId) {
@@ -29,6 +34,16 @@ export default function AppRenderer({ appId }: { appId: AppId }) {
       return <WalletApp />;
     case "settings":
       return <SettingsApp />;
+    case "store":
+      return <StoreApp />;
+    case "viewer":
+      return <ViewerApp />;
+    case "archive":
+      return <ArchiveApp />;
+    case "antivirus":
+      return <AntivirusApp />;
+    case "music":
+      return <MusicApp />;
     default:
       return null;
   }

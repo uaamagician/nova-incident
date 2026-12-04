@@ -20,6 +20,12 @@ function fallbackReply(text: string, g: { risk: number; money: number; flags: Re
     if (!f.path_report && !f.path_greed && !f.path_cautious) return "你現在有選擇:回覆信箱裡的幾封信,決定接下來的方向。每個選擇都有後果。";
     return "主線已經走得差不多了。回頭看看信箱、備忘錄的任務清單,也許還有沒做完的事。";
   }
+  if (/商店|軟體|下載|安裝/.test(text)) return "桌面上有「Wave 商店」。圖片檢視器、壓縮檔工具、防毒軟體、音樂都在裡面,多數免費。";
+  if (/壓縮|zip|密碼/.test(text)) return "工具包.zip 的密碼不在信裡。想想看,中間人說那是「你自己拍的夜景」,細節都在照片的詳細資料裡。需要先在商店裝好「喵看圖」跟「拉鍊精靈」。";
+  if (/病毒|防毒|附件|釣魚|中毒/.test(text)) {
+    if (f.infected) return "你的電腦好像被入侵了。打開「小盾防護」做全機掃描並清除,然後把密碼都改掉。";
+    return "來路不明的附件和 .exe 不要隨便開。看寄件網址、看網域有沒有拼錯,最保險的是裝個防毒軟體,Wave 商店有「小盾防護」。";
+  }
   if (/風險|risk/.test(text)) {
     return `風險值代表你被注意到的程度。現在是 ${g.risk}。它會因為某些行動升高,也會因為負責任的選擇、好好維持生活而下降。`;
   }
@@ -36,7 +42,7 @@ function fallbackReply(text: string, g: { risk: number; money: number; flags: Re
   return "這個我還在學習中。你可以問我「現在該做什麼」「風險值是什麼」「我的錢安全嗎」。";
 }
 
-const SUGGESTIONS = ["我現在該做什麼?", "風險值是什麼意思?", "我賺的這些錢安全嗎?"];
+const SUGGESTIONS = ["我現在該做什麼?", "風險值是什麼意思?", "怎麼避免中毒?", "我賺的這些錢安全嗎?"];
 
 export default function AssistantApp() {
   const risk = useDesktopStore((s) => s.game.risk);
@@ -73,14 +79,14 @@ export default function AssistantApp() {
   }
 
   return (
-    <div className="flex flex-col h-full text-sm">
-      <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[#2a2e38] text-[10px] text-[#9aa0b0]">
+    <div className="flex flex-col h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
+      <div className="flex items-center gap-3 px-3 py-1.5 bg-white border-b border-[#dbe6fb] text-[10px] text-[#6b7ba0]">
         <span>章節 {chapter}</span>
         <span className="flex items-center gap-1">
           風險值
-          <span className="w-16 h-1 rounded-full bg-[#2a2e38] overflow-hidden">
+          <span className="w-16 h-1.5 rounded-full bg-[#e3ebfb] overflow-hidden">
             <span
-              className={`block h-full ${risk >= 70 ? "bg-red-500" : risk >= 35 ? "bg-amber-400" : "bg-emerald-400"}`}
+              className={`block h-full ${risk >= 70 ? "bg-[#e0452a]" : risk >= 35 ? "bg-[#f5a623]" : "bg-[#47c97a]"}`}
               style={{ width: `${risk}%` }}
             />
           </span>
@@ -88,21 +94,21 @@ export default function AssistantApp() {
         </span>
         <span>錢包 NT${money.toLocaleString()}</span>
       </div>
-      <div className="flex-1 overflow-y-auto p-3 space-y-2">
+      <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
         {msgs.map((m, i) => (
           <div
             key={i}
-            className={`max-w-[85%] px-3 py-2 rounded-lg ${
+            className={`max-w-[85%] px-3 py-2 rounded-2xl whitespace-pre-wrap shadow-sm ${
               m.from === "ai"
-                ? "bg-[#2d323f] self-start"
-                : "bg-sky-700/60 ml-auto"
+                ? "bg-white border border-[#e3ebfb] self-start rounded-bl-md"
+                : "bg-[var(--accent)] text-white self-end rounded-br-md"
             }`}
           >
             {m.text}
           </div>
         ))}
         {sending && (
-          <div className="max-w-[85%] px-3 py-2 rounded-lg bg-[#2d323f] self-start text-[#9aa0ad]">
+          <div className="max-w-[85%] px-3 py-2 rounded-2xl rounded-bl-md bg-white border border-[#e3ebfb] self-start text-[#8a97b8]">
             ……
           </div>
         )}
@@ -113,25 +119,25 @@ export default function AssistantApp() {
             key={s}
             onClick={() => send(s)}
             disabled={sending}
-            className="px-2 py-1 text-[10px] rounded-full border border-[#3a3f4b] text-[#9aa0b0] hover:bg-white/5 disabled:opacity-50"
+            className="px-2.5 py-1 text-[10px] rounded-full border border-[#c9d8f5] bg-white text-[#4a5a85] hover:bg-[#eef4ff] disabled:opacity-50"
           >
             {s}
           </button>
         ))}
       </div>
-      <div className="flex gap-2 p-2 border-t border-[#2a2e38]">
+      <div className="flex gap-2 p-2">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           disabled={sending}
-          className="flex-1 bg-[#20232c] border border-[#3a3f4b] rounded px-2 py-1 text-xs outline-none disabled:opacity-50"
+          className="flex-1 bg-white border border-[#c9d8f5] rounded-full px-3 py-1.5 text-xs outline-none placeholder:text-[#9aa5c0] disabled:opacity-50"
           placeholder="輸入訊息..."
         />
         <button
           onClick={() => send()}
           disabled={sending}
-          className="px-3 py-1 text-xs rounded bg-[#2d323f] border border-[#3a3f4b] disabled:opacity-50"
+          className="px-4 py-1.5 text-xs rounded-full text-white bg-gradient-to-b from-[#6fb1ff] to-[#2f7be0] disabled:opacity-50"
         >
           送出
         </button>

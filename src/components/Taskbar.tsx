@@ -4,9 +4,10 @@ import { useDesktopStore } from "@/lib/store";
 import { APP_META, AppId } from "@/lib/types";
 import { useEffect, useState } from "react";
 import AppIcon from "./AppIcon";
+import { avActive } from "@/lib/security";
 
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings"];
-const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "trash", "settings"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store"];
+const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "viewer", "archive", "antivirus", "music", "store", "trash", "settings"];
 
 export default function Taskbar() {
   const windows = useDesktopStore((s) => s.windows);
@@ -16,12 +17,18 @@ export default function Taskbar() {
   const money = useDesktopStore((s) => s.game.money);
   const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const readMail = useDesktopStore((s) => s.game.readMail);
+  const game = useDesktopStore((s) => s.game);
+  const shield = game.flags.infected ? "bad" : avActive(game) ? "ok" : game.unlockedApps.includes("antivirus") ? "off" : null;
   const [time, setTime] = useState("");
+  const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const tick = () =>
-      setTime(new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" }));
+    const tick = () => {
+      const now = new Date();
+      setTime(now.toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" }));
+      setDate(now.toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" }));
+    };
     tick();
     const id = setInterval(tick, 10000);
     return () => clearInterval(id);
@@ -83,8 +90,20 @@ export default function Taskbar() {
           ))}
         </div>
         <div className="flex items-center gap-2 text-white text-xs h-full px-3 rounded-md t-clock border">
+          {shield && (
+            <button
+              onClick={() => openApp("antivirus")}
+              title={shield === "ok" ? "小盾防護:運作中" : shield === "off" ? "小盾防護:已關閉" : "小盾防護:偵測到異常!"}
+              className={`text-sm leading-none ${shield === "bad" ? "animate-pulse" : ""}`}
+            >
+              {shield === "ok" ? "🛡️" : shield === "off" ? "⚠️" : "🚨"}
+            </button>
+          )}
           <span className={`w-2 h-2 rounded-full ${riskColor}`} title="風險值" />
-          <span>{time}</span>
+          <span className="flex flex-col leading-[1.05] text-center">
+            <span>{time}</span>
+            <span className="text-[9px] opacity-80">{date}</span>
+          </span>
         </div>
       </div>
     </>

@@ -42,6 +42,16 @@ export default function NotesApp() {
     { group: "調查", label: "處理校園資訊中心的異常流量通知", done: f("it_warned_heeded") || f("it_warned_ignored") },
     { group: "道德", label: "決定要不要通知北灣小舖的店長", done: f("path_report") || f("path_greed") || f("path_cautious") },
     { group: "道德", label: "走完一條結局路線(A / B / C)", done: ending !== null },
+    { group: "調查", label: "到 Wave 商店安裝防毒軟體「小盾防護」", done: game.unlockedApps.includes("antivirus") },
+    ...(f("dl_zip")
+      ? [
+          { group: "調查", label: "在照片的詳細資料裡找到壓縮檔密碼", done: f("found_zip_pw") },
+          { group: "調查", label: "用「拉鍊精靈」解開工具包.zip", done: f("zip_extracted") },
+        ]
+      : []),
+    ...(f("infected") || f("q_phish") || f("phish_blocked") || f("dl_phish")
+      ? [{ group: "調查", label: "處理可疑檔案:掃描並清除/隔離", done: !f("infected") && (f("q_phish") || f("phish_blocked")) }]
+      : []),
   ];
   const doneCount = quests.filter((q) => q.done).length;
   const pct = Math.round((doneCount / quests.length) * 100);

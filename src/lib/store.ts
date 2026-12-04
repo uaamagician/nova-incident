@@ -3,6 +3,13 @@ import { AppId, DEFAULT_GAME_STATE, GameState, WindowState } from "./types";
 import { Prefs, loadPrefs, savePrefs } from "./prefs";
 
 let zCounter = 1;
+let toastSeq = 1;
+
+export interface Toast {
+  id: number;
+  text: string;
+  kind: "info" | "good" | "warn" | "bad";
+}
 
 interface DesktopStore {
   windows: WindowState[];
@@ -10,6 +17,10 @@ interface DesktopStore {
   uid: string | null;
   loaded: boolean;
   iconPositions: Partial<Record<AppId, { x: number; y: number }>>;
+  appArgs: Partial<Record<AppId, string>>;
+  toasts: Toast[];
+  pushToast: (text: string, kind?: Toast["kind"]) => void;
+  dismissToast: (id: number) => void;
   prefs: Prefs;
   setPrefs: (patch: Partial<Prefs>) => void;
 
@@ -19,7 +30,7 @@ interface DesktopStore {
   patchGame: (patch: Partial<GameState>) => void;
   moveIcon: (id: AppId, x: number, y: number) => void;
 
-  openApp: (appId: AppId) => void;
+  openApp: (appId: AppId, arg?: string) => void;
   closeWindow: (id: string) => void;
   focusWindow: (id: string) => void;
   moveWindow: (id: string, x: number, y: number) => void;
@@ -34,6 +45,11 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   uid: null,
   loaded: false,
   iconPositions: {},
+  appArgs: {},
+  toasts: [],
+  pushToast: (text, kind = "info") =>
+    set((s) => ({ toasts: [...s.toasts.slice(-3), { id: toastSeq++, text, kind }] })),
+  dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   prefs: loadPrefs(),
   setPrefs: (patch) =>
     set((s) => {
@@ -50,7 +66,8 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   moveIcon: (id, x, y) =>
     set((s) => ({ iconPositions: { ...s.iconPositions, [id]: { x, y } } })),
 
-  openApp: (appId) => {
+  openApp: (appId, arg) => {
+    if (arg !== undefined) set((s) => ({ appArgs: { ...s.appArgs, [appId]: arg } }));
     const existing = get().windows.find((w) => w.appId === appId);
     if (existing) {
       set((s) => ({

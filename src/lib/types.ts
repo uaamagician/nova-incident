@@ -7,7 +7,12 @@ export type AppId =
   | "folder"
   | "trash"
   | "wallet"
-  | "settings";
+  | "settings"
+  | "store"
+  | "viewer"
+  | "archive"
+  | "antivirus"
+  | "music";
 
 export interface WindowState {
   id: string;
@@ -65,4 +70,9 @@ export const APP_META: Record<AppId, { label: string; icon: string }> = {
   trash: { label: "垃圾桶", icon: "🗑️" },
   wallet: { label: "錢包", icon: "💰" },
   settings: { label: "設定", icon: "⚙️" },
+  store: { label: "Wave 商店", icon: "🛍️" },
+  viewer: { label: "喵看圖", icon: "🖼️" },
+  archive: { label: "拉鍊精靈", icon: "🗜️" },
+  antivirus: { label: "小盾防護", icon: "🛡️" },
+  music: { label: "Lofi 小站", icon: "🎵" },
 };
