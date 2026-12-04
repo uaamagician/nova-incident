@@ -5,6 +5,7 @@ import { APP_META, AppId } from "@/lib/types";
 import { useEffect, useState } from "react";
 import AppIcon from "./AppIcon";
 import { avActive } from "@/lib/security";
+import { TRACKS, useMusic } from "@/lib/music";
 
 const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs"];
 const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "gigs", "viewer", "archive", "antivirus", "music", "store", "trash", "settings"];
@@ -19,6 +20,8 @@ export default function Taskbar() {
   const readMail = useDesktopStore((s) => s.game.readMail);
   const game = useDesktopStore((s) => s.game);
   const shield = game.flags.infected ? "bad" : avActive(game) ? "ok" : game.unlockedApps.includes("antivirus") ? "off" : null;
+  const musicPlaying = useMusic((s) => s.playing);
+  const musicCur = useMusic((s) => s.current);
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -90,6 +93,15 @@ export default function Taskbar() {
           ))}
         </div>
         <div className="flex items-center gap-2 text-white text-xs h-full px-3 rounded-md t-clock border">
+          {musicPlaying && (
+            <button
+              onClick={() => openApp("music")}
+              title={`正在播放:${TRACKS.find((t) => t.id === musicCur)?.title ?? ""}`}
+              className="text-sm leading-none animate-pulse"
+            >
+              🎵
+            </button>
+          )}
           {shield && (
             <button
               onClick={() => openApp("antivirus")}

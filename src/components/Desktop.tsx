@@ -8,8 +8,11 @@ import Window from "./Window";
 import Taskbar from "./Taskbar";
 import ToastHost from "./ToastHost";
 import StatusIsland from "./StatusIsland";
+import MusicEngine from "./MusicEngine";
+import StartFlow, { type Stage } from "./StartFlow";
+import { useState } from "react";
 import Wallpaper from "./Wallpaper";
-import { THEMES } from "@/lib/prefs";
+import { THEMES, DEFAULT_PREFS } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
 import { AppId } from "@/lib/types";
 
@@ -51,6 +54,7 @@ function defaultIconPos(index: number) {
 
 export default function Desktop() {
   useGameSave();
+  const [stage, setStage] = useState<Stage>("boot");
   const windows = useDesktopStore((s) => s.windows);
   const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const loaded = useDesktopStore((s) => s.loaded);
@@ -63,46 +67,37 @@ export default function Desktop() {
     (id) => ALWAYS_UNLOCKED.includes(id) || unlockedApps.includes(id)
   );
 
-  if (!loaded) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-[#74b9f5] text-white text-sm">
-        載入中...
-      </div>
-    );
-  }
-
   return (
     <div
       className="relative w-full h-screen overflow-hidden bg-[#74b9f5]"
-      style={THEMES[prefs.theme].vars as React.CSSProperties}
+      style={THEMES[loaded ? prefs.theme : DEFAULT_PREFS.theme].vars as React.CSSProperties}
     >
-      <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} />
+      {loaded && (
+        <>
+          <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} />
 
-      {icons.map((id, i) => {
-        const pos = iconPositions[id] ?? defaultIconPos(i);
-        return (
-          <DesktopIcon
-            key={id}
-            appId={id}
-            x={pos.x}
-            y={pos.y}
-            onOpen={openApp}
-            onMove={moveIcon}
-          />
-        );
-      })}
+          {icons.map((id, i) => {
+            const pos = iconPositions[id] ?? defaultIconPos(i);
+            return (
+              <DesktopIcon key={id} appId={id} x={pos.x} y={pos.y} onOpen={openApp} onMove={moveIcon} />
+            );
+          })}
 
-      <AnimatePresence>
-        {windows.map((w) => (
-          <Window key={w.id} win={w}>
-            <AppRenderer appId={w.appId} />
-          </Window>
-        ))}
-      </AnimatePresence>
+          <AnimatePresence>
+            {windows.map((w) => (
+              <Window key={w.id} win={w}>
+                <AppRenderer appId={w.appId} />
+              </Window>
+            ))}
+          </AnimatePresence>
 
-      <Taskbar />
-      <StatusIsland />
-      <ToastHost />
+          <Taskbar />
+          <StatusIsland />
+          <MusicEngine />
+          <ToastHost />
+        </>
+      )}
+      <StartFlow stage={stage} setStage={setStage} />
     </div>
   );
 }

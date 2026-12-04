@@ -2,138 +2,242 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { TRACKS, useMusic, type PlayList } from "@/lib/music";
+import Cover from "../Cover";
+import Vinyl from "../Vinyl";
 
-interface Track {
-  id: string;
-  title: string;
-  artist: string;
-  len: number; // seconds shown to the player
-  list: "lofi" | "friend";
-  color: string;
-}
-
-const TRACKS: Track[] = [
-  { id: "t1", title: "Midnight Study", artist: "Lofi 小站", len: 184, list: "lofi", color: "from-[#ffc2e6] to-[#e260b4]" },
-  { id: "t2", title: "Rainy Dorm", artist: "Lofi 小站", len: 203, list: "lofi", color: "from-[#b8e8ff] to-[#52b4ee]" },
-  { id: "t3", title: "Debug Me Gently", artist: "Lofi 小站", len: 167, list: "lofi", color: "from-[#c9f0d4] to-[#47c97a]" },
-  { id: "t4", title: "語彤的睡前清單", artist: "語彤推薦", len: 221, list: "friend", color: "from-[#ffe08a] to-[#f08a2e]" },
-  { id: "t5", title: "一起走回宿舍", artist: "語彤推薦", len: 195, list: "friend", color: "from-[#e3d4ff] to-[#8e6ae0]" },
-];
-
-// real seconds a track takes to "play" in the game — much shorter than its label
-const PLAY_SECONDS = 12;
-
+const ACCENT = "#ff7eb6";
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export default function MusicApp() {
-  const game = useDesktopStore((s) => s.game);
-  const [list, setList] = useState<"lofi" | "friend">("lofi");
-  const [current, setCurrent] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [pos, setPos] = useState(0); // 0..1
-  const posRef = useRef(0);
+const LISTS: { id: PlayList; name: string; sub: string }[] = [
+  { id: "lofi", name: "Lofi 電台", sub: "讀書、寫報告、發呆" },
+  { id: "friend", name: "朋友推薦", sub: "語彤的睡前歌單" },
+];
 
-  const friendOpen = game.flags.friend_warm === true;
-  const tracks = TRACKS.filter((t) => t.list === list);
-  const track = TRACKS.find((t) => t.id === current) ?? null;
+export default function MusicApp() {
+  const flags = useDesktopStore((s) => s.game.flags);
+  const m = useMusic();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(true);
 
   useEffect(() => {
-    if (!playing || !current) return;
-    const tr = TRACKS.find((t) => t.id === current);
-    if (!tr) return;
-    const timer = setInterval(() => {
-      posRef.current = Math.min(1, posRef.current + 0.25 / PLAY_SECONDS);
-      setPos(posRef.current);
-      if (posRef.current < 1) return;
-      clearInterval(timer);
-      const g = useDesktopStore.getState().game;
-      const key = `music_${tr.id}`;
-      if (!g.flags[key]) {
-        useDesktopStore.getState().patchGame({ flags: { ...g.flags, [key]: true }, risk: Math.max(0, g.risk - 1) });
-        useDesktopStore.getState().pushToast(`聽完《${tr.title}》,心情放鬆了一點。(風險 -1)`, "good");
-      }
-      const next = TRACKS[TRACKS.findIndex((t) => t.id === tr.id) + 1];
-      if (next && (next.list === tr.list || friendOpen)) {
-        posRef.current = 0;
-        setPos(0);
-        setCurrent(next.id);
-      } else {
-        setPlaying(false);
-      }
-    }, 250);
-    return () => clearInterval(timer);
-  }, [playing, current, friendOpen]);
+    const el = rootRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 760));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
-  function play(t: Track) {
-    if (t.id === current) {
-      setPlaying((p) => !p);
-      return;
-    }
-    posRef.current = 0;
-    setCurrent(t.id);
-    setPos(0);
-    setPlaying(true);
-  }
+  const friendOpen = flags.friend_warm === true;
+  const tracks = TRACKS.filter((t) => t.list === m.list);
+  const cur = TRACKS.find((t) => t.id === m.current) ?? null;
+  const heroTrack = cur ?? tracks[0];
+  const done = (id: string) => flags[`music_${id}`] === true;
+  const heard = TRACKS.filter((t) => done(t.id)).length;
+  const listInfo = LISTS.find((l) => l.id === m.list)!;
 
-  const done = (t: Track) => game.flags[`music_${t.id}`] === true;
+  const ctl = "w-8 h-8 rounded-full flex items-center justify-center text-[#b3b3b3] hover:text-white";
 
   return (
-    <div className="h-full flex flex-col bg-[#fff5fa] text-[#4a2a3d] text-xs">
-      <div className="flex gap-1.5 px-3 py-2 bg-[#ffe3f0] border-b border-[#f6c9de]">
-        <button
-          onClick={() => setList("lofi")}
-          className={`px-4 py-1.5 rounded-full ${list === "lofi" ? "bg-[#e260b4] text-white" : "text-[#a04a7c] hover:bg-white/70"}`}
-        >
-          Lofi 電台
-        </button>
-        <button
-          onClick={() => friendOpen && setList("friend")}
-          className={`px-4 py-1.5 rounded-full ${
-            list === "friend" ? "bg-[#e260b4] text-white" : friendOpen ? "text-[#a04a7c] hover:bg-white/70" : "text-[#c9a3b8] cursor-not-allowed"
-          }`}
-          title={friendOpen ? "" : "跟語彤聊開之後會出現"}
-        >
-          {friendOpen ? "朋友推薦" : "🔒 朋友推薦"}
-        </button>
-      </div>
+    <div ref={rootRef} className="flex flex-col h-full bg-black text-white text-xs select-none">
+      <div className="flex flex-1 min-h-0 gap-2 p-2">
+        {/* sidebar */}
+        <aside className="w-44 shrink-0 rounded-lg bg-[#121212] p-3 flex flex-col gap-3">
+          <div className="flex items-center gap-2 px-1">
+            <span className="w-6 h-6 rounded-full flex items-center justify-center text-black text-[11px]" style={{ background: ACCENT }}>
+              ♪
+            </span>
+            <span className="font-bold text-sm">Lofi 小站</span>
+          </div>
+          <div className="text-[#b3b3b3] px-1 text-[10px] tracking-widest">播放清單</div>
+          <div className="space-y-1">
+            {LISTS.map((l) => {
+              const locked = l.id === "friend" && !friendOpen;
+              return (
+                <button
+                  key={l.id}
+                  onClick={() => !locked && m.setList(l.id)}
+                  title={locked ? "跟語彤聊開之後會出現" : ""}
+                  className={`w-full text-left rounded-md px-2 py-2 ${
+                    m.list === l.id ? "bg-[#2a2a2a]" : locked ? "opacity-40 cursor-not-allowed" : "hover:bg-[#1f1f1f]"
+                  }`}
+                >
+                  <div className="font-medium">
+                    {locked ? "🔒 " : ""}
+                    {l.name}
+                  </div>
+                  <div className="text-[#b3b3b3] text-[10px]">{l.sub}</div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-auto rounded-md bg-[#1a1a1a] p-2 text-[#b3b3b3]">
+            <div className="text-white font-medium mb-0.5">收聽紀錄</div>
+            已聽完 {heard} / {TRACKS.filter((t) => t.list === "lofi" || friendOpen).length} 首
+            <div className="mt-1 h-1 rounded-full bg-[#333] overflow-hidden">
+              <div className="h-full" style={{ width: `${(heard / TRACKS.length) * 100}%`, background: ACCENT }} />
+            </div>
+          </div>
+        </aside>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
-        {tracks.map((t) => {
-          const active = t.id === current;
-          return (
+        {/* main */}
+        <main className="flex-1 min-w-0 rounded-lg overflow-y-auto bg-gradient-to-b from-[#3a2a44] via-[#181818] to-[#121212]">
+          <div className="flex items-end gap-4 p-4">
+            <Cover track={heroTrack} className="w-28 h-28 rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.5)] text-4xl" />
+            <div className="min-w-0">
+              <div className="text-[10px] tracking-widest text-[#d0d0d0]">播放清單</div>
+              <div className="text-2xl font-extrabold leading-tight truncate">{listInfo.name}</div>
+              <div className="text-[#b3b3b3] mt-1">
+                Lofi 小站 · {tracks.length} 首 · 聽完第一次會讓心情好一點點
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4 pb-2 flex items-center gap-3">
             <button
-              key={t.id}
-              onClick={() => play(t)}
-              className={`w-full flex items-center gap-3 rounded-2xl p-2.5 text-left border ${
-                active ? "bg-white border-[#f0a9cf] shadow-sm" : "bg-white/60 border-transparent hover:bg-white"
-              }`}
+              onClick={() => (cur && cur.list === m.list ? m.toggle() : m.play(tracks[0].id))}
+              className="w-11 h-11 rounded-full flex items-center justify-center text-black text-lg hover:scale-105 transition-transform"
+              style={{ background: ACCENT }}
+              aria-label="播放"
             >
-              <span className={`w-10 h-10 rounded-xl bg-gradient-to-b ${t.color} flex items-center justify-center text-white text-base`}>
-                {active && playing ? "❚❚" : "▶"}
-              </span>
-              <span className="flex-1 min-w-0">
-                <span className="block font-bold truncate">{t.title}</span>
-                <span className="block text-[#a07a90]">{t.artist}</span>
-              </span>
-              {done(t) && <span className="text-[#47c97a]">✓</span>}
-              <span className="text-[#a07a90] tabular-nums">{fmt(t.len)}</span>
+              {m.playing && cur?.list === m.list ? "❚❚" : "▶"}
             </button>
-          );
-        })}
+            <button onClick={m.toggleShuffle} className={`text-base ${m.shuffle ? "" : "text-[#b3b3b3]"}`} style={m.shuffle ? { color: ACCENT } : undefined} title="隨機播放">
+              ⇄
+            </button>
+          </div>
+
+          <div className="px-2 pb-4">
+            <div className="grid grid-cols-[28px_1fr_90px_44px] gap-2 px-3 py-1.5 text-[10px] text-[#b3b3b3] border-b border-[#2a2a2a]">
+              <span>#</span>
+              <span>標題</span>
+              <span>專輯</span>
+              <span className="text-right">時長</span>
+            </div>
+            {tracks.map((t, i) => {
+              const active = t.id === m.current;
+              return (
+                <div
+                  key={t.id}
+                  onDoubleClick={() => m.play(t.id)}
+                  onClick={() => m.play(t.id)}
+                  className={`group grid grid-cols-[28px_1fr_90px_44px] gap-2 items-center px-3 py-1.5 rounded-md cursor-default ${
+                    active ? "bg-[#ffffff14]" : "hover:bg-[#ffffff0d]"
+                  }`}
+                >
+                  <span className="text-[#b3b3b3]" style={active ? { color: ACCENT } : undefined}>
+                    {active && m.playing ? "♫" : i + 1}
+                  </span>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Cover track={t} className="w-8 h-8 rounded shrink-0 text-xs" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium" style={active ? { color: ACCENT } : undefined}>
+                        {t.title}
+                      </span>
+                      <span className="block truncate text-[#b3b3b3] text-[10px]">{t.artist}</span>
+                    </span>
+                  </span>
+                  <span className="truncate text-[#b3b3b3]">{t.album}</span>
+                  <span className="text-right text-[#b3b3b3] tabular-nums">
+                    {done(t.id) && <span className="text-[#47c97a] mr-1">✓</span>}
+                    {fmt(t.len)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </main>
+
+        {/* now playing */}
+        {wide && (
+          <aside className="w-60 shrink-0 rounded-lg bg-[#121212] p-3 flex flex-col items-center gap-3 overflow-y-auto">
+            <div className="self-start text-[10px] tracking-widest text-[#b3b3b3]">正在播放</div>
+            <Vinyl track={cur} playing={m.playing} size={190} />
+            <div className="w-full">
+              <div className="font-bold text-base truncate">{cur ? cur.title : "尚未選歌"}</div>
+              <div className="text-[#b3b3b3] truncate">{cur ? `${cur.artist} · ${cur.album}` : "點一首歌開始播放"}</div>
+            </div>
+            {cur && (
+              <div className="w-full rounded-md bg-[#1a1a1a] p-2 text-[#b3b3b3] leading-relaxed">
+                {cur.list === "friend"
+                  ? "語彤放進來的歌。聽的時候,好像比較不想一個人熬夜。"
+                  : "沒有歌詞的歌,最適合一邊寫報告一邊放著。"}
+              </div>
+            )}
+          </aside>
+        )}
       </div>
 
-      <div className="px-4 py-3 bg-white border-t border-[#f6c9de]">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="font-bold truncate">{track ? track.title : "選一首歌開始播放"}</span>
-          <span className="text-[#a07a90] tabular-nums">
-            {track ? `${fmt(track.len * pos)} / ${fmt(track.len)}` : "—"}
-          </span>
+      {/* player bar */}
+      <footer className="h-[68px] shrink-0 px-3 flex items-center gap-3 bg-black">
+        <div className="flex items-center gap-2.5 w-[28%] min-w-0">
+          <Cover track={cur} className="w-11 h-11 rounded shrink-0" />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{cur ? cur.title : "—"}</div>
+            <div className="truncate text-[#b3b3b3] text-[10px]">{cur ? cur.artist : "Lofi 小站"}</div>
+          </div>
         </div>
-        <div className="h-1.5 rounded-full bg-[#fde0ee] overflow-hidden">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#ff9ccf] to-[#e260b4]" style={{ width: `${pos * 100}%` }} />
+
+        <div className="flex-1 min-w-0 flex flex-col items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <button className={ctl} onClick={m.toggleShuffle} style={m.shuffle ? { color: ACCENT } : undefined} title="隨機播放">
+              ⇄
+            </button>
+            <button className={ctl} onClick={m.prev} title="上一首">
+              ⏮
+            </button>
+            <button
+              onClick={m.toggle}
+              className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 transition-transform"
+              aria-label={m.playing ? "暫停" : "播放"}
+            >
+              {m.playing ? "❚❚" : "▶"}
+            </button>
+            <button className={ctl} onClick={() => m.next()} title="下一首">
+              ⏭
+            </button>
+            <button
+              className={ctl}
+              onClick={m.cycleRepeat}
+              style={m.repeat !== "off" ? { color: ACCENT } : undefined}
+              title={m.repeat === "one" ? "單曲循環" : m.repeat === "all" ? "清單循環" : "不循環"}
+            >
+              {m.repeat === "one" ? "🔂" : "🔁"}
+            </button>
+          </div>
+          <div className="w-full max-w-md flex items-center gap-2 text-[10px] text-[#b3b3b3] tabular-nums">
+            <span className="w-8 text-right">{fmt(m.pos)}</span>
+            <input
+              type="range"
+              min={0}
+              max={cur ? cur.len : 1}
+              step={0.5}
+              value={cur ? m.pos : 0}
+              onChange={(e) => m.seek(Number(e.target.value))}
+              disabled={!cur}
+              className="flex-1 h-1 accent-[#ff7eb6]"
+              aria-label="播放進度"
+            />
+            <span className="w-8">{cur ? fmt(cur.len) : "0:00"}</span>
+          </div>
         </div>
-        <div className="mt-1.5 text-[#c9a3b8]">每首歌第一次聽完,心情會好一點點。</div>
-      </div>
+
+        <div className="w-[22%] min-w-0 flex items-center justify-end gap-2 text-[#b3b3b3]">
+          <button onClick={() => m.setVolume(m.volume > 0 ? 0 : 0.7)} title="靜音">
+            {m.volume === 0 ? "🔇" : m.volume < 0.4 ? "🔈" : "🔊"}
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={m.volume}
+            onChange={(e) => m.setVolume(Number(e.target.value))}
+            className="w-20 h-1 accent-[#ff7eb6]"
+            aria-label="音量"
+          />
+        </div>
+      </footer>
     </div>
   );
 }

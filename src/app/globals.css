@@ -74,3 +74,12 @@ body {
 .vins-progress {
   animation: vins-progress 0.4s ease-out forwards;
 }
+
+@keyframes vins-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.vins-spin {
+  animation: vins-spin 5s linear infinite;
+}

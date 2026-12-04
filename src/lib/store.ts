@@ -3,6 +3,15 @@ import { AppId, DEFAULT_GAME_STATE, GameState, WindowState } from "./types";
 import { Prefs, loadPrefs, savePrefs } from "./prefs";
 
 let zCounter = 1;
+
+// apps that need more room than the standard 600×430 window
+const DEFAULT_SIZE: Partial<Record<AppId, { width: number; height: number }>> = {
+  music: { width: 880, height: 540 },
+  store: { width: 720, height: 500 },
+  gigs: { width: 660, height: 500 },
+  folder: { width: 640, height: 440 },
+  mail: { width: 700, height: 460 },
+};
 let toastSeq = 1;
 
 export interface Toast {
@@ -87,8 +96,8 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       title: appId,
       x: 80 + offset,
       y: 60 + offset,
-      width: 600,
-      height: 430,
+      width: Math.min(DEFAULT_SIZE[appId]?.width ?? 600, window.innerWidth - 40),
+      height: Math.min(DEFAULT_SIZE[appId]?.height ?? 430, window.innerHeight - 90),
       zIndex: ++zCounter,
       minimized: false,
     };
