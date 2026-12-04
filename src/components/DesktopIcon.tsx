@@ -6,6 +6,17 @@ import AppIcon from "./AppIcon";
 
 const DRAG_THRESHOLD = 4;
 
+const TILE: Record<AppId, string> = {
+  mail: "from-[#ffb3c6] to-[#ff7da0]",
+  browser: "from-[#8fd3ff] to-[#3f9bf0]",
+  notes: "from-[#fff1a8] to-[#ffc94d]",
+  terminal: "from-[#9aa4b8] to-[#4b556b]",
+  assistant: "from-[#c9b6ff] to-[#8a6cf0]",
+  folder: "from-[#ffe08a] to-[#f5b231]",
+  trash: "from-[#d6e4ee] to-[#9fb6c8]",
+  wallet: "from-[#a8f0c0] to-[#47c97a]",
+};
+
 export default function DesktopIcon({
   appId,
   x,
@@ -58,12 +69,12 @@ export default function DesktopIcon({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onDoubleClick={() => onOpen(appId)}
-      className="absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded cursor-default select-none hover:bg-white/10 focus:bg-white/15 outline-none touch-none"
+      className="absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
     >
-      <span className="w-10 h-10 rounded-md border border-white/15 bg-white/5 flex items-center justify-center text-[#9fe8c7]">
-        <AppIcon id={appId} className="w-6 h-6" />
+      <span className={`w-12 h-12 rounded-2xl bg-gradient-to-b ${TILE[appId]} border-2 border-white/80 shadow-[0_3px_6px_rgba(0,40,100,0.35)] flex items-center justify-center text-white`}>
+        <AppIcon id={appId} className="w-7 h-7 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]" />
       </span>
-      <span className="text-xs text-[#d8dbe6] drop-shadow text-center font-mono">
+      <span className="text-xs text-white text-center px-1.5 py-0.5 rounded bg-[#1f55c4]/60 [text-shadow:0_1px_2px_rgba(0,30,90,0.9)]">
         {meta.label}
       </span>
     </button>
