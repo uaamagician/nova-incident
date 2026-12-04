@@ -9,20 +9,56 @@ type Target = "range.practice" | "northbay.biz";
 
 const RANGE: Target = "range.practice";
 const JOB: Target = "northbay.biz";
-const COMMANDS = ["help", "ls", "status", "connect", "login", "search"];
+const CMD_INFO: { cmd: string; args?: string; desc: string }[] = [
+  { cmd: "help", desc: "列出可用指令" },
+  { cmd: "ls", desc: "列出目前位置的檔案" },
+  { cmd: "status", desc: "查看章節、風險值與金錢" },
+  { cmd: "connect", args: "<目標>", desc: "連線到目標主機" },
+  { cmd: "login", desc: "登入練習靶場(需先連線)" },
+  { cmd: "search", args: "<關鍵字>", desc: "在商品搜尋頁搜尋(需先連線)" },
+];
 const TARGETS: Target[] = [RANGE, JOB];
-const HINT_AFTER_FAILS = 2;
 
-// Longest string that every candidate starts with, so partial matches
-// (e.g. two commands sharing a prefix) still complete as far as they can.
-function commonPrefix(words: string[]): string {
-  if (words.length === 0) return "";
-  return words.reduce((a, b) => {
-    let i = 0;
-    while (i < a.length && i < b.length && a[i] === b[i]) i++;
-    return a.slice(0, i);
-  });
+interface Suggestion {
+  label: string;
+  fill: string;
+  desc: string;
 }
+
+// Xcode-style suggestions: prefix matches first, then loose "contains" matches.
+function rank<T>(items: T[], key: (t: T) => string, q: string): T[] {
+  const pre = items.filter((i) => key(i).startsWith(q));
+  const mid = items.filter((i) => !key(i).startsWith(q) && key(i).includes(q));
+  return [...pre, ...mid];
+}
+
+function getSuggestions(input: string, readMail: string[]): Suggestion[] {
+  if (!input) return [];
+  const sp = input.indexOf(" ");
+  if (sp === -1) {
+    return rank(CMD_INFO, (c) => c.cmd, input.toLowerCase())
+      .filter((c) => !(c.cmd === input && !c.args))
+      .map((c) => ({
+        label: c.args ? `${c.cmd} ${c.args}` : c.cmd,
+        fill: c.args ? `${c.cmd} ` : c.cmd,
+        desc: c.desc,
+      }));
+  }
+  const verb = input.slice(0, sp);
+  const partial = input.slice(sp + 1).toLowerCase();
+  if (verb === "connect") {
+    const known = TARGETS.filter((t) => t === RANGE || readMail.includes("m5"));
+    return rank(known, (t) => t, partial)
+      .filter((t) => t !== partial)
+      .map((t) => ({
+        label: t,
+        fill: `connect ${t}`,
+        desc: t === RANGE ? "練習用的靶場" : "商品搜尋頁(委託目標)",
+      }));
+  }
+  return [];
+}
+const HINT_AFTER_FAILS = 2;
 
 export default function TerminalApp() {
   const [lines, setLines] = useState<string[]>([
@@ -30,6 +66,8 @@ export default function TerminalApp() {
     "輸入 help 查看可用指令",
   ]);
   const [input, setInput] = useState("");
+  const [sel, setSel] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [mode, setMode] = useState<Mode>("idle");
   const [pendingUser, setPendingUser] = useState("");
@@ -120,7 +158,7 @@ export default function TerminalApp() {
               label: "北灣小舖 · 委託款",
               detail: "透過中間人收到的匿名轉帳,用來測試 northbay.biz 的搜尋功能是否安全。",
               amount: 3000,
-              at: Date.now(),
+              at: new Date().getTime(),
             },
           ],
         });
@@ -208,23 +246,26 @@ export default function TerminalApp() {
     setInput("");
   }
 
-  function handleTabComplete(e: React.KeyboardEvent<HTMLInputElement>) {
-    e.preventDefault();
-    if (mode !== "idle") return;
+  const suggestions = mode === "idle" ? getSuggestions(input, readMail) : [];
+  const active = suggestions[Math.min(sel, Math.max(0, suggestions.length - 1))];
 
-    const sp = input.indexOf(" ");
-    const verb = sp === -1 ? input : input.slice(0, sp);
-    if (sp === -1) {
-      const matches = COMMANDS.filter((c) => c.startsWith(verb));
-      if (matches.length === 1) setInput(`${matches[0]} `);
-      else if (matches.length > 1) setInput(commonPrefix(matches));
-      return;
-    }
-    if (verb === "connect") {
-      const partial = input.slice(sp + 1);
-      const matches = TARGETS.filter((t) => t.startsWith(partial));
-      if (matches.length === 1) setInput(`connect ${matches[0]}`);
-      else if (matches.length > 1) setInput(`connect ${commonPrefix(matches)}`);
+  function accept(sg: Suggestion) {
+    setInput(sg.fill);
+    setSel(0);
+    inputRef.current?.focus();
+  }
+
+  function handleKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      run(input);
+      setSel(0);
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      if (active) accept(active);
+    } else if (suggestions.length > 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      const n = suggestions.length;
+      setSel((i) => (e.key === "ArrowDown" ? (i + 1) % n : (i - 1 + n) % n));
     }
   }
 
@@ -237,15 +278,39 @@ export default function TerminalApp() {
           </div>
         ))}
       </div>
+      {suggestions.length > 0 && (
+        <div className="border-t border-[#2a2e38] bg-[#1b1e27] px-3 py-1.5">
+          <div className="flex flex-wrap gap-1.5">
+            {suggestions.map((sg, i) => (
+              <button
+                key={sg.label}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => accept(sg)}
+                className={`px-2 py-0.5 rounded-md border ${
+                  i === sel ? "bg-[#2b6f55] border-[#3ddc97] text-white" : "border-[#3a3f4b] text-[#aab0c0] hover:bg-white/5"
+                }`}
+              >
+                {sg.label}
+              </button>
+            ))}
+          </div>
+          {active && (
+            <div className="mt-1 text-[10px] text-[#7a8094]">
+              {active.desc}　<span className="text-[#5a6074]">Tab 或點一下補完 · ↑↓ 切換</span>
+            </div>
+          )}
+        </div>
+      )}
       <div className="flex items-center border-t border-[#2a2e38] px-3 py-2">
         <span className="mr-1 text-emerald-400">{mode === "idle" ? "$" : ">"}</span>
         <input
+          ref={inputRef}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") run(input);
-            else if (e.key === "Tab") handleTabComplete(e);
+          onChange={(e) => {
+            setInput(e.target.value);
+            setSel(0);
           }}
+          onKeyDown={handleKey}
           type={mode === "await-password" ? "password" : "text"}
           className="flex-1 bg-transparent outline-none"
           autoFocus

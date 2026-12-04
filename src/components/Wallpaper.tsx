@@ -1,4 +1,4 @@
-import type { WallpaperId } from "@/lib/prefs";
+import { WALLPAPER_SRC, type WallpaperId } from "@/lib/prefs";
 
 function Cloud({ x, y, s = 1, o = 1, fill = "#ffffff" }: { x: number; y: number; s?: number; o?: number; fill?: string }) {
   return (
@@ -38,7 +38,7 @@ interface Scene {
   petals?: boolean;
 }
 
-const SCENES: Record<Exclude<WallpaperId, "custom">, Scene> = {
+const SCENES: Record<Exclude<WallpaperId, "custom" | "chiikawa">, Scene> = {
   bliss: {
     sky: ["#2f86e8", "#74b9f5", "#cfeaff"],
     sun: "#fff6b8",
@@ -99,6 +99,19 @@ const PETALS = Array.from({ length: 22 }, (_, i) => ({
 }));
 
 export default function Wallpaper({ kind, custom }: { kind: WallpaperId; custom: string | null }) {
+  if (kind === "chiikawa") {
+    return (
+      <div className="pointer-events-none absolute inset-0 bg-[#7fd6e6]" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={WALLPAPER_SRC}
+          alt=""
+          className="w-full h-full object-cover"
+          onError={(e) => (e.currentTarget.style.display = "none")}
+        />
+      </div>
+    );
+  }
   if (kind === "custom" && custom) {
     return (
       <div
@@ -108,7 +121,7 @@ export default function Wallpaper({ kind, custom }: { kind: WallpaperId; custom:
       />
     );
   }
-  const sc = SCENES[kind === "custom" ? "bliss" : kind];
+  const sc = SCENES[kind === "custom" ? "bliss" : (kind as Exclude<WallpaperId, "custom" | "chiikawa">)];
   return (
     <svg
       className="pointer-events-none absolute inset-0 w-full h-full"

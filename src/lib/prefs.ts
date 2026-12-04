@@ -1,9 +1,10 @@
-export type WallpaperId = "bliss" | "sunset" | "night" | "sakura" | "custom";
+export type WallpaperId = "chiikawa" | "bliss" | "sunset" | "night" | "sakura" | "custom";
 export type ThemeId = "blue" | "green" | "pink" | "purple" | "orange" | "graphite";
 
 export interface Prefs {
   wallpaper: WallpaperId;
   customWallpaper: string | null;
+  wallpaperRev?: number;
   theme: ThemeId;
   browserHome: string;
   browserDark: boolean;
@@ -11,15 +12,19 @@ export interface Prefs {
 }
 
 export const DEFAULT_PREFS: Prefs = {
-  wallpaper: "bliss",
+  wallpaper: "chiikawa",
   customWallpaper: null,
+  wallpaperRev: 2,
   theme: "blue",
   browserHome: "wave://home",
   browserDark: false,
   showBookmarks: true,
 };
 
+export const WALLPAPER_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/wallpapers/chiikawa.jpg`;
+
 export const WALLPAPERS: { id: WallpaperId; label: string }[] = [
+  { id: "chiikawa", label: "泳池時光" },
   { id: "bliss", label: "晴空草坡" },
   { id: "sunset", label: "夕陽小丘" },
   { id: "night", label: "星夜" },
@@ -67,7 +72,14 @@ export function loadPrefs(): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT_PREFS;
-    return { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<Prefs>) };
+    const stored = JSON.parse(raw) as Partial<Prefs>;
+    const merged = { ...DEFAULT_PREFS, ...stored };
+    // one-time switch of everyone's wallpaper to the new default
+    if (stored.wallpaperRev !== DEFAULT_PREFS.wallpaperRev) {
+      merged.wallpaper = "chiikawa";
+      merged.wallpaperRev = DEFAULT_PREFS.wallpaperRev;
+    }
+    return merged;
   } catch {
     return DEFAULT_PREFS;
   }

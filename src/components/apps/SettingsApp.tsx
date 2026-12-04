@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { DEFAULT_GAME_STATE } from "@/lib/types";
-import { THEMES, ThemeId, WALLPAPERS, WallpaperId, imageToDataUrl } from "@/lib/prefs";
+import { THEMES, ThemeId, WALLPAPERS, WALLPAPER_SRC, WallpaperId, imageToDataUrl } from "@/lib/prefs";
+import { endingReached } from "@/lib/story";
 import {
   SLOT_COUNT,
   SaveMeta,
@@ -24,6 +25,7 @@ function readAllSlots(): (SaveMeta | null)[] {
 }
 
 const WALL_PREVIEW = {
+  chiikawa: `url(${WALLPAPER_SRC}) center/cover, #7fd6e6`,
   bliss: "linear-gradient(#3b8de8 0%, #9fd0f7 55%, #6fcb47 56%, #3fa63a 100%)",
   sunset: "linear-gradient(#6a5ad8 0%, #ff9aa8 55%, #5f7fc8 56%, #3a4f8c 100%)",
   night: "linear-gradient(#0b1a4a 0%, #3d62b8 55%, #17604a 56%, #0e3a30 100%)",
@@ -47,7 +49,7 @@ export default function SettingsApp() {
   const setGame = useDesktopStore((s) => s.setGame);
   const prefs = useDesktopStore((s) => s.prefs);
   const setPrefs = useDesktopStore((s) => s.setPrefs);
-  const [tab, setTab] = useState<"save" | "look" | "browser">("save");
+  const [tab, setTab] = useState<"status" | "save" | "look" | "browser">("status");
   const wallRef = useRef<HTMLInputElement>(null);
   const [slots, setSlots] = useState<(SaveMeta | null)[]>(readAllSlots);
   const [msg, setMsg] = useState("遊戲會自動存檔;也可以手動存到下面的存檔槽。");
@@ -125,7 +127,7 @@ export default function SettingsApp() {
   return (
     <div className="h-full overflow-y-auto bg-[#eef4ff] text-[#1d2b4d] text-xs p-3 space-y-3">
       <div className="flex gap-1">
-        {([["save", "存檔"], ["look", "外觀"], ["browser", "瀏覽器"]] as const).map(([id, label]) => (
+        {([["status", "狀態"], ["save", "存檔"], ["look", "外觀"], ["browser", "瀏覽器"]] as const).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
@@ -135,6 +137,7 @@ export default function SettingsApp() {
           </button>
         ))}
       </div>
+      {tab === "status" && <StatusPanel />}
       {tab === "save" && (
         <>
       <div className={card}>
@@ -285,6 +288,62 @@ export default function SettingsApp() {
         </>
       )}
       <div className="text-[#4a5b80] px-1">{msg}</div>
+    </div>
+  );
+}
+
+function StatusPanel() {
+  const game = useDesktopStore((s) => s.game);
+  const { risk, money, chapter, flags } = game;
+  const riskColor = risk >= 70 ? "bg-[#e0452a]" : risk >= 35 ? "bg-[#f5a623]" : "bg-[#47c97a]";
+  const riskLabel = risk >= 70 ? "危險" : risk >= 35 ? "警戒" : "安全";
+  const milestones = [
+    ["繞過靶場登入", flags.rangePracticeBypassed],
+    ["完成北灣小舖委託", flags.northbayLeaked],
+    ["選擇通報之路", flags.path_report],
+    ["選擇接更多案子", flags.path_greed],
+  ] as const;
+  const ending = endingReached(game);
+  return (
+    <div className="space-y-3">
+      <div className={card}>
+        <div className="flex justify-between mb-1.5">
+          <span className="font-bold">風險值</span>
+          <span className="font-medium">{risk} · {riskLabel}</span>
+        </div>
+        <div className="h-2 rounded-full bg-[#dbe6fb] overflow-hidden">
+          <div className={`h-full rounded-full transition-all duration-500 ${riskColor}`} style={{ width: `${risk}%` }} />
+        </div>
+        <div className="mt-1.5 text-[#6b7ba0]">被注意到的程度。負責任的選擇、好好生活會讓它下降。</div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className={card}>
+          <div className="text-[#6b7ba0]">錢包</div>
+          <div className="text-lg font-bold tabular-nums">NT${money.toLocaleString()}</div>
+        </div>
+        <div className={card}>
+          <div className="text-[#6b7ba0]">章節</div>
+          <div className="text-lg font-bold">第 {chapter} 章</div>
+        </div>
+      </div>
+      <div className={card}>
+        <div className="font-bold mb-2">里程碑</div>
+        <div className="space-y-1.5">
+          {milestones.map(([label, done]) => (
+            <div key={label} className="flex items-center gap-2">
+              <span
+                className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                  done ? "bg-[#4cc26b] text-white" : "border-2 border-[#c9d8f5] text-transparent"
+                }`}
+              >
+                ✓
+              </span>
+              <span className={done ? "" : "text-[#8a97b8]"}>{label}</span>
+            </div>
+          ))}
+        </div>
+        {ending && <div className="mt-2 text-[#6b7ba0]">已抵達結局 {ending === "good" ? "A" : ending === "dark" ? "B" : "C"}。</div>}
+      </div>
     </div>
   );
 }

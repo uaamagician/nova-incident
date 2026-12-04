@@ -6,7 +6,6 @@ import { useGameSave } from "@/lib/useGameSave";
 import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
-import DesktopWidget from "./DesktopWidget";
 import ToastHost from "./ToastHost";
 import Wallpaper from "./Wallpaper";
 import { THEMES } from "@/lib/prefs";
@@ -76,7 +75,6 @@ export default function Desktop() {
       style={THEMES[prefs.theme].vars as React.CSSProperties}
     >
       <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} />
-      <DesktopWidget />
 
       {icons.map((id, i) => {
         const pos = iconPositions[id] ?? defaultIconPos(i);
