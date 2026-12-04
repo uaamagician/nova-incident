@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { endingReached } from "@/lib/story";
 
 interface Quest {
   label: string;
@@ -10,18 +11,22 @@ interface Quest {
 
 export default function NotesApp() {
   const notes = useDesktopStore((s) => s.game.notes);
-  const readMail = useDesktopStore((s) => s.game.readMail);
   const flags = useDesktopStore((s) => s.game.flags);
+  const game = useDesktopStore((s) => s.game);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const [tab, setTab] = useState<"notes" | "quests">("quests");
+  const ending = endingReached(game);
+  const f = (k: string) => flags[k] === true;
 
   const quests: Quest[] = [
-    { label: "打開瀏覽器,找到資安小學堂部落格", done: readMail.includes("m2") || flags.rangePracticeBypassed === true },
-    { label: "在終端機 connect range.practice", done: flags.rangePracticeBypassed === true },
-    { label: "想辦法繞過練習靶場的登入驗證", done: flags.rangePracticeBypassed === true },
-    { label: "回覆部落格,看看「中間人」會不會聯絡你", done: readMail.includes("m5") },
-    { label: "在瀏覽器查看 wave://job 的委託內容", done: flags.northbayLeaked === true },
-    { label: "connect northbay.biz 並用 search 挖出不屬於商品列表的資料", done: flags.northbayLeaked === true },
+    { label: "【主線】在終端機 connect range.practice 並繞過登入驗證", done: f("rangePracticeBypassed") },
+    { label: "【主線】讀完中間人的信,連上 northbay.biz 完成委託", done: f("northbayLeaked") },
+    { label: "【學業】回覆柏宇,決定要不要回到小組", done: f("group_ok") || f("group_cold") },
+    { label: "【學業】回覆助教,決定報告怎麼交", done: f("report_written") || f("report_late") },
+    { label: "【人際】回覆語彤,決定要不要敞開心房", done: f("friend_warm") || f("friend_distant") },
+    { label: "【調查】處理校園資訊中心的異常流量通知", done: f("it_warned_heeded") || f("it_warned_ignored") },
+    { label: "【道德】決定要不要通知北灣小舖的店長", done: f("path_report") || f("path_greed") || f("path_cautious") },
+    { label: "【道德】走完一條結局路線(A / B / C)", done: ending !== null },
   ];
 
   return (

@@ -58,8 +58,8 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       title: appId,
       x: 80 + offset,
       y: 60 + offset,
-      width: 520,
-      height: 380,
+      width: 600,
+      height: 430,
       zIndex: ++zCounter,
       minimized: false,
     };

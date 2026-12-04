@@ -17,6 +17,7 @@ export default function Window({
   const focusWindow = useDesktopStore((s) => s.focusWindow);
   const moveWindow = useDesktopStore((s) => s.moveWindow);
   const minimizeWindow = useDesktopStore((s) => s.minimizeWindow);
+  const isTop = useDesktopStore((s) => Math.max(...s.windows.filter((w) => !w.minimized).map((w) => w.zIndex)) === win.zIndex);
   const dragRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(null);
 
   if (win.minimized) return null;
@@ -47,7 +48,11 @@ export default function Window({
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.15 }}
       onMouseDown={() => focusWindow(win.id)}
-      className="absolute flex flex-col rounded-lg border border-[#3a3f4b] bg-[#1b1e27] shadow-2xl overflow-hidden"
+      className={`absolute flex flex-col rounded-xl border bg-[#1b1e27] overflow-hidden transition-shadow ${
+        isTop
+          ? "border-[#3ddc97]/30 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8),0_0_0_1px_rgba(61,220,151,0.08)]"
+          : "border-[#2f3442] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]"
+      }`}
       style={{
         left: win.x,
         top: win.y,
@@ -58,7 +63,9 @@ export default function Window({
     >
       <div
         onMouseDown={onDragStart}
-        className="flex items-center justify-between px-3 py-2 bg-[#1f2330] cursor-move select-none border-b border-[#3a3f4b]"
+        className={`flex items-center justify-between px-3 py-2 cursor-move select-none border-b border-[#2f3442] ${
+          isTop ? "bg-gradient-to-b from-[#252a39] to-[#1d212d]" : "bg-[#1b1f2a]"
+        }`}
       >
         <span className="text-xs font-mono text-[#c3c7d1] flex items-center gap-2">
           <AppIcon id={win.appId} className="w-3.5 h-3.5 text-[#9fe8c7]" />

@@ -12,10 +12,28 @@ const assistantChat = httpsCallable<
   { reply: string; model: string }
 >(functions, "assistantChat");
 
-function fallbackReply(risk: number) {
-  if (risk >= 70) return "你最近的行為風險很高,我必須提醒你:這樣下去可能會有嚴重後果。";
-  if (risk >= 35) return "提醒一下,你做的事情已經有點踩線了,要小心。";
-  return "這個我還在學習中,之後故事內容補上後,我會回答得更具體。";
+function fallbackReply(text: string, g: { risk: number; money: number; flags: Record<string, boolean> }) {
+  const f = g.flags;
+  if (/做什麼|怎麼辦|下一步|卡住|提示/.test(text)) {
+    if (!f.rangePracticeBypassed) return "先去瀏覽器的「資安小學堂」讀第一課,然後在終端機 connect range.practice。登入欄位也許有你沒想過的寫法。";
+    if (!f.northbayLeaked) return "信箱裡有新信。讀過「北灣小舖」那封,再看 wave://job,終端機會多一個目標。";
+    if (!f.path_report && !f.path_greed && !f.path_cautious) return "你現在有選擇:回覆信箱裡的幾封信,決定接下來的方向。每個選擇都有後果。";
+    return "主線已經走得差不多了。回頭看看信箱、備忘錄的任務清單,也許還有沒做完的事。";
+  }
+  if (/風險|risk/.test(text)) {
+    return `風險值代表你被注意到的程度。現在是 ${g.risk}。它會因為某些行動升高,也會因為負責任的選擇、好好維持生活而下降。`;
+  }
+  if (/錢|安全|賺|轉帳/.test(text)) {
+    if (g.money === 0) return "你目前沒有任何收入。這不一定是壞事。";
+    if (f.path_report) return "你拿到的錢裡,有一部分來自負責任的通報,那是乾淨的。其他的我就不評論了。";
+    return `你的錢包有 NT$${g.money.toLocaleString()}。這些錢來自匿名轉帳,沒有任何一筆可以對外說明來源。`;
+  }
+  if (/報告|學業|助教|作業/.test(text)) return "把你實際做過的實驗寫進報告,是最好的素材。但別寫任何真實網站的名字。";
+  if (/朋友|語彤|人際/.test(text)) return "語彤其實一直在觀察你。有些話,說出來並不會讓你變弱。";
+  if (/法律|違法|警察|被抓/.test(text)) return "在遊戲裡,所有的測試都只作用在虛構的沙盒。但現實中,未經授權測試別人的系統是違法的,請務必遵守。";
+  if (g.risk >= 70) return "你最近的行為風險很高,我必須提醒你:這樣下去可能會有嚴重後果。";
+  if (g.risk >= 35) return "提醒一下,你做的事情已經有點踩線了,要小心。";
+  return "這個我還在學習中。你可以問我「現在該做什麼」「風險值是什麼」「我的錢安全嗎」。";
 }
 
 const SUGGESTIONS = ["我現在該做什麼?", "風險值是什麼意思?", "我賺的這些錢安全嗎?"];
@@ -24,6 +42,7 @@ export default function AssistantApp() {
   const risk = useDesktopStore((s) => s.game.risk);
   const chapter = useDesktopStore((s) => s.game.chapter);
   const money = useDesktopStore((s) => s.game.money);
+  const flags = useDesktopStore((s) => s.game.flags);
   const [msgs, setMsgs] = useState<ChatMsg[]>([
     { from: "ai", text: "你好,我是這台電腦內建的助手。有什麼想問的嗎?" },
   ]);
@@ -47,7 +66,7 @@ export default function AssistantApp() {
       setMsgs((m) => [...m, { from: "ai", text: data.reply }]);
     } catch (err) {
       console.error("assistantChat failed", err);
-      setMsgs((m) => [...m, { from: "ai", text: fallbackReply(risk) }]);
+      setMsgs((m) => [...m, { from: "ai", text: fallbackReply(text, { risk, money, flags }) }]);
     } finally {
       setSending(false);
     }

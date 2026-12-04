@@ -6,6 +6,7 @@ import { useGameSave } from "@/lib/useGameSave";
 import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
+import DesktopWidget from "./DesktopWidget";
 import AppRenderer from "./AppRenderer";
 import { AppId } from "@/lib/types";
 
@@ -54,12 +55,30 @@ export default function Desktop() {
   }
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,_#1a2238,_#0c0d12_70%)]">
+    <div className="relative w-full h-screen overflow-hidden bg-[#0a0b10]">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 15% 0%, rgba(61,220,151,0.13), transparent 50%), radial-gradient(ellipse at 95% 100%, rgba(90,110,255,0.16), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(160,80,255,0.10), transparent 60%)",
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 78%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 78%)",
+        }}
+      />
       <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center">
-        <span className="text-[18vw] font-mono font-bold text-white/[0.025] tracking-tight">
+        <span className="text-[18vw] font-mono font-bold text-white/[0.03] tracking-tight">
           VINS_OS
         </span>
       </div>
+      <DesktopWidget />
 
       {icons.map((id, i) => {
         const pos = iconPositions[id] ?? defaultIconPos(i);

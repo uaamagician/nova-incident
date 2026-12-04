@@ -1,0 +1,333 @@
+import type { GameState } from "./types";
+
+export type MailTag = "系統" | "學業" | "人際" | "委託" | "調查" | "道德" | "結局";
+
+export interface ReplyEffect {
+  risk?: number;
+  money?: number;
+  flags?: string[];
+  transaction?: { label: string; detail: string };
+}
+
+export interface ReplyOption {
+  id: string;
+  label: string;
+  response: string;
+  effect?: ReplyEffect;
+}
+
+export interface Mail {
+  id: string;
+  from: string;
+  subject: string;
+  body: string;
+  tag: MailTag;
+  when?: (g: GameState) => boolean;
+  replyOptions?: ReplyOption[];
+}
+
+const replied = (g: GameState, mailId: string, optionId: string) => g.flags[`reply_${mailId}_${optionId}`] === true;
+const repliedAny = (g: GameState, mailId: string) =>
+  Object.keys(g.flags).some((k) => k.startsWith(`reply_${mailId}_`) && g.flags[k]);
+
+export const MAILS: Mail[] = [
+  {
+    id: "m1",
+    tag: "系統",
+    from: "系統通知",
+    subject: "歡迎使用 VINS_OS",
+    body: "這是你的新電腦。桌面上的應用程式隨著故事進度會慢慢增加,現在先熟悉一下環境吧。\n\n小提示:左下角的 VINS_OS 按鈕可以開啟應用程式選單;右上角的小面板會顯示你的風險值與錢包。",
+  },
+  {
+    id: "m2",
+    tag: "系統",
+    from: "匿名部落格",
+    subject: "你是不是對網站安全很好奇?",
+    body: "我在 Wave 瀏覽器上寫了一系列教學,從基本概念開始講。有興趣的話,打開瀏覽器找找看。",
+  },
+  {
+    id: "m3",
+    tag: "學業",
+    from: "資訊安全概論 - 助教",
+    subject: "期中小組報告:下週五繳交",
+    body: "提醒大家,期中小組報告(主題:常見網站漏洞分類)下週五晚上十二點前上傳到課程平台。目前看繳交狀況,你的小組還沒有人上傳。",
+  },
+  {
+    id: "m4",
+    tag: "委託",
+    from: "匿名部落格",
+    subject: "靶場玩得怎麼樣?",
+    when: (g) => g.flags.rangePracticeBypassed === true || g.readMail.includes("m5"),
+    body: "看你在靶場上摸出一點東西了。\n\n老實說,這系列文章我寫到這裡,通常會收到兩種讀者的信:一種問我能不能多寫幾篇,\n另一種問我「這個東西能不能拿來做點什麼」。\n\n我不會主動建議你做什麼,但如果你是後者——信箱回我就好,我認識一些人。",
+  },
+  {
+    id: "m5",
+    tag: "委託",
+    from: "中間人",
+    subject: "北灣小舖",
+    when: (g) => g.flags.rangePracticeBypassed === true || g.readMail.includes("m5"),
+    body: "部落格那邊把你的信轉給我了。\n\n有個小案子:一個賣二手家具、露營用品的小網站,委託人想知道搜尋功能安不安全,事成後轉帳,不囉嗦。對方只透過我聯絡,名字、身分都不重要,你也不用知道。\n\n在瀏覽器輸入 wave://job 看細節,想清楚再動手。",
+    replyOptions: [
+      {
+        id: "accept",
+        label: "好,我接。",
+        response: "乾脆。東西都在 wave://job 寫好了,搞定跟我說一聲,錢馬上到。別留真實聯絡方式。",
+        effect: { flags: ["took_job"] },
+      },
+      {
+        id: "hesitate",
+        label: "讓我再想想。",
+        response: "可以,不急。東西我先留著,想清楚再回我,機會不等人就是了。",
+      },
+    ],
+  },
+  {
+    id: "m6",
+    tag: "學業",
+    from: "陳柏宇(資安小組)",
+    subject: "你最近是不是在忙別的",
+    when: (g) => g.flags.rangePracticeBypassed === true,
+    body: "報告的部分我跟敏慧先頂著了,但老實說你這兩週幾乎沒上線討論,助教已經問第二次了。\n\n不是要唸你,只是如果真的太忙,先說一聲,我們好調整分工。",
+    replyOptions: [
+      {
+        id: "support",
+        label: "抱歉,我今晚上線一起弄。",
+        response: "太好了,那我們等你,今晚十點開個會?",
+        effect: { risk: -3, flags: ["group_ok"] },
+      },
+      {
+        id: "distance",
+        label: "這陣子真的沒空,先別算我。",
+        response: "好......那我們這邊想辦法。你最近到底在忙什麼啊?",
+        effect: { risk: 3, flags: ["group_cold"] },
+      },
+    ],
+  },
+  {
+    id: "m7",
+    tag: "人際",
+    from: "謝語彤",
+    subject: "最近都約不到你",
+    when: (g) => g.flags.rangePracticeBypassed === true,
+    body: "欸,期中這麼忙喔?訊息都已讀不回,社團聚餐你也沒來。\n\n沒事就好,只是有點奇怪,你平常不會這樣。有空吃個飯吧。",
+    replyOptions: [
+      {
+        id: "warm",
+        label: "最近是有點忙,這週找時間約。",
+        response: "好啊,等你喔。別把自己逼太緊,有事都可以講。",
+        effect: { risk: -3, flags: ["friend_warm"] },
+      },
+      {
+        id: "distant",
+        label: "最近比較忙,之後再說。",
+        response: "喔......好,那你先忙。有空再聯絡。",
+        effect: { risk: 3, flags: ["friend_distant"] },
+      },
+    ],
+  },
+  {
+    id: "m8",
+    tag: "委託",
+    from: "中間人",
+    subject: "收到了,辛苦",
+    when: (g) => g.flags.northbayLeaked === true,
+    body: "委託人看過了,很滿意。款項已經轉過去,你的錢包應該看得到。\n\n順帶一提,他們說你挖到的那份備註「不該被任何人看到」。我不問你看到了什麼,你也別往外講。\n\n另外,我手上還有別的案子,報酬比這個高。想接的話回我一聲。",
+    replyOptions: [
+      {
+        id: "more",
+        label: "有更多案子的話,我有興趣。",
+        response: "好。我再找合適的,到時候信箱通知你。這行最重要的是嘴巴緊。",
+        effect: { risk: 8, flags: ["path_greed"] },
+      },
+      {
+        id: "stop",
+        label: "這次就好,之後別找我了。",
+        response: "......隨你。不過你已經在這個圈子裡有名字了,想退沒那麼容易。",
+        effect: { risk: 2, flags: ["path_cautious"] },
+      },
+    ],
+  },
+  {
+    id: "m9",
+    tag: "學業",
+    from: "資訊安全概論 - 助教",
+    subject: "期中報告:最後提醒",
+    when: (g) => g.flags.northbayLeaked === true,
+    body: "你們這組目前只繳了大綱,正文還沒有。\n\n我知道每個人都忙,但這份報告佔學期成績三成。有任何困難的話,可以在信箱回覆我,我們可以討論要不要給一點彈性。",
+    replyOptions: [
+      {
+        id: "write",
+        label: "我會自己把「輸入驗證」那一節寫完。",
+        response: "很好。如果你有實際動手做過實驗,在報告裡寫出觀察和修補方式會加分。",
+        effect: { risk: -5, flags: ["report_written"] },
+      },
+      {
+        id: "extend",
+        label: "可以延後幾天嗎?",
+        response: "可以給你三天,但這是最後一次。",
+        effect: { flags: ["report_late"] },
+      },
+    ],
+  },
+  {
+    id: "m10",
+    tag: "道德",
+    from: "匿名部落格",
+    subject: "你有沒有想過另一種用法",
+    when: (g) => g.flags.northbayLeaked === true,
+    body: "看到你已經走到這一步了。\n\n我不會說教。只想跟你說:同一個發現,有人拿去換錢,也有人把它寫成一封信,寄給網站的主人,說「你這裡有個洞,請修好」。\n\n後者通常賺不到什麼錢。但睡得比較好。\n\n我另外寫了一篇文章,在部落格最新一篇。",
+    replyOptions: [
+      {
+        id: "report",
+        label: "我想試試通知網站的主人。",
+        response: "好。信寫清楚就好:你發現了什麼、怎麼重現、建議怎麼修。別附上任何真實的客戶資料。",
+        effect: { risk: -8, flags: ["path_report"] },
+      },
+      {
+        id: "ignore",
+        label: "我不想節外生枝。",
+        response: "了解。那就當我沒說過。",
+      },
+    ],
+  },
+  {
+    id: "m11",
+    tag: "學業",
+    from: "陳柏宇(資安小組)",
+    subject: "大綱我整理好了",
+    when: (g) => replied(g, "m6", "support"),
+    body: "謝謝你願意回來。\n\n我把報告分成四節,你負責「輸入驗證不足」那節,我寫「資料外洩案例」,敏慧整理格式。\n\n有問題直接傳訊息給我就好,不用客氣。",
+  },
+  {
+    id: "m12",
+    tag: "人際",
+    from: "謝語彤",
+    subject: "你還好嗎?",
+    when: (g) => replied(g, "m7", "distant") && g.risk >= 20,
+    body: "我不是想追問你什麼。\n\n只是上週在圖書館遇到你,你看起來很累,而且一直盯著螢幕。\n\n如果哪天想聊,我都在。",
+    replyOptions: [
+      {
+        id: "open",
+        label: "謝謝,這週找你吃飯。",
+        response: "好!我請客,你只要出現就行。",
+        effect: { risk: -6, flags: ["friend_warm"] },
+      },
+      {
+        id: "close",
+        label: "我沒事,別擔心。",
+        response: "好吧。如果之後想講,隨時。",
+        effect: { risk: 2 },
+      },
+    ],
+  },
+  {
+    id: "m13",
+    tag: "調查",
+    from: "校園資訊中心",
+    subject: "【通知】宿舍網路異常流量",
+    when: (g) => g.risk >= 25,
+    body: "各位同學好:\n\n本中心近日偵測到宿舍網段有異常連線行為,可能與同學的個人電腦或未授權的實驗有關。\n\n若您近期曾進行與資訊安全相關的實作練習,請確認僅在課程授權的環境中操作。校內網路不得用於未經許可的測試,違者將依校規處理。",
+    replyOptions: [
+      {
+        id: "comply",
+        label: "(不回信,但之後只在授權環境練習。)",
+        response: "(你關掉了信件。你知道這封信是寄給所有人的,但你也知道它在說誰。)",
+        effect: { risk: -5, flags: ["it_warned_heeded"] },
+      },
+      {
+        id: "shrug",
+        label: "(刪掉,假裝沒看到。)",
+        response: "(信件被你丟進了看不見的地方。心裡卻沒那麼輕鬆。)",
+        effect: { risk: 4, flags: ["it_warned_ignored"] },
+      },
+    ],
+  },
+  {
+    id: "m14",
+    tag: "委託",
+    from: "中間人",
+    subject: "新案子:報酬三倍",
+    when: (g) => g.flags.path_greed === true,
+    body: "這次是一個地下的票券轉售站。對方想知道自己的後台有沒有被別人看過。\n\n報酬比上次高三倍,但風險你自己評估。這個圈子裡沒有人會保護你。\n\n想接就回,不回我就當你沒興趣。",
+    replyOptions: [
+      {
+        id: "take",
+        label: "接。",
+        response: "錢已經轉了一半當訂金。剩下的,事成後給你。",
+        effect: {
+          risk: 15,
+          money: 4500,
+          flags: ["took_second_job"],
+          transaction: { label: "票券轉售站 · 訂金", detail: "中間人預付的訂金。他沒說對方是誰,你也沒有問。" },
+        },
+      },
+      {
+        id: "refuse",
+        label: "這次我不碰。",
+        response: "可惜。不過我會記得你拒絕過。",
+        effect: { risk: -4 },
+      },
+    ],
+  },
+  {
+    id: "m15",
+    tag: "道德",
+    from: "北灣小舖 · 店長",
+    subject: "謝謝你的來信",
+    when: (g) => g.flags.path_report === true && repliedAny(g, "m10"),
+    body: "你好:\n\n收到你的信,我們看了兩遍才看懂。原本的外包工作室早就聯絡不上了,沒想到網站真的有這種洞。\n\n我們已經請工程師修好。雖然只是個小店,還是想表達謝意——附上一點微薄的心意,希望你收下。\n\n祝一切順利。",
+    replyOptions: [
+      {
+        id: "accept",
+        label: "收下,並且祝他們生意興隆。",
+        response: "謝謝你。如果之後還有發現什麼,歡迎再來信。",
+        effect: {
+          money: 1500,
+          flags: ["bounty_taken"],
+          transaction: { label: "北灣小舖 · 感謝金", detail: "店長收到你的漏洞通報後,主動匯來的心意。這是你賺過最乾淨的一筆。" },
+        },
+      },
+      {
+        id: "decline",
+        label: "不用了,把網站顧好就好。",
+        response: "你真的是個好人。我們會把你的名字記下來。",
+        effect: { risk: -3 },
+      },
+    ],
+  },
+  {
+    id: "e_good",
+    tag: "結局",
+    from: "資訊安全概論 - 教授",
+    subject: "【結局 A】期末發表邀請",
+    when: (g) => g.flags.path_report === true && (g.flags.report_written === true || g.flags.group_ok === true),
+    body: "你這學期的報告我看過了。\n\n你把一次完整的漏洞發現、通報、修補寫成案例,比課本上任何一個例子都更有說服力。\n\n我想邀請你在期末發表時分享這個經驗。不用提任何真實網站的名字,重點是你學到了什麼。\n\n你選擇了比較難、也比較對的那條路。",
+  },
+  {
+    id: "e_dark",
+    tag: "結局",
+    from: "學務處",
+    subject: "【結局 B】約談通知",
+    when: (g) => g.flags.path_greed === true && g.risk >= 55,
+    body: "同學你好:\n\n校方接獲外部通報,指稱與你相關的帳號曾出現在多起未經授權的測試紀錄中。\n\n請於本週五下午到學務處說明。建議攜帶你近三個月的上網紀錄與相關說明文件。\n\n你一開始只是想練習。後來,你收下了那些錢。",
+  },
+  {
+    id: "e_gray",
+    tag: "結局",
+    from: "謝語彤",
+    subject: "【結局 C】我們還在這裡",
+    when: (g) => g.flags.path_greed === true && g.risk < 55 && (g.flags.report_written === true || g.flags.friend_warm === true) && g.money >= 7000,
+    body: "你還是照樣出現在期末聚餐,照樣笑得很大聲。\n\n只是你錢包裡多了一些你不太想解釋的數字,帳號後面多了一些你不太想回頭看的名字。\n\n沒人發現。也許永遠不會有人發現。\n\n但你自己知道。",
+  },
+];
+
+export function visibleMails(g: GameState): Mail[] {
+  return MAILS.filter((m) => !m.when || m.when(g));
+}
+
+export function endingReached(g: GameState): "good" | "dark" | "gray" | null {
+  if (visibleMails(g).some((m) => m.id === "e_good")) return "good";
+  if (visibleMails(g).some((m) => m.id === "e_dark")) return "dark";
+  if (visibleMails(g).some((m) => m.id === "e_gray")) return "gray";
+  return null;
+}

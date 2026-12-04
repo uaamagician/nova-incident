@@ -17,3 +17,39 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #343a49 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #343a49;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #464e62;
+}
+
+@keyframes vins-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.vins-pulse {
+  animation: vins-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes vins-slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vins-slide-in {
+  animation: vins-slide-in 0.25s ease-out;
+}
+
+::selection {
+  background: rgba(61, 220, 151, 0.28);
+}

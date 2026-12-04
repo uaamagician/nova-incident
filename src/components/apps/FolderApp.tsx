@@ -62,11 +62,10 @@ export default function FolderApp() {
           <button
             key={f.name}
             onClick={() => setSelected(f.name)}
-            onDoubleClick={() => moveToTrash(f.name)}
             className={`flex flex-col items-center gap-1 p-2 rounded ${
               selected === f.name ? "bg-sky-700/40" : "hover:bg-white/10"
             }`}
-            title="點一下預覽,雙擊丟進垃圾桶"
+            title="點一下預覽"
           >
             <span className="text-2xl">{f.icon}</span>
             <span className="text-center break-all">{f.name}</span>
